@@ -13,7 +13,7 @@ export const pool = env.databaseUrl
 export function assertDbConfigured() {
   if (!pool) {
     const err = new Error(
-      'Database is not configured. Set DATABASE_URL in server/.env to connect to Supabase PostgreSQL.'
+      'Database is not configured. Set DATABASE_URL in backend/.env to connect to Supabase PostgreSQL.'
     );
     err.status = 503;
     throw err;
