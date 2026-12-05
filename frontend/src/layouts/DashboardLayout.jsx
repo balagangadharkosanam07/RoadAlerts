@@ -29,36 +29,36 @@ function getSidebarItems(role) {
   if (role === 'admin') {
     return [
       { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-      { to: '/admin/profile', label: 'My Profile', icon: User },
-      { to: '/admin/citizens', label: 'Citizen Management', icon: Users },
-      { to: '/admin/officials', label: 'Government Users', icon: UserCheck },
       { to: '/admin/approvals', label: 'Official Approvals', icon: ClipboardCheck },
-      { to: '/admin/departments', label: 'Department Management', icon: Building2 },
-      { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
       { to: '/admin/reports', label: 'Citizen Reports', icon: FileText },
+      { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
       { to: '/admin/iot', label: 'IoT Device Management', icon: Cpu },
+      { to: '/admin/officials', label: 'Government Users', icon: UserCheck },
+      { to: '/admin/citizens', label: 'Citizen Management', icon: Users },
+      { to: '/admin/departments', label: 'Department Management', icon: Building2 },
+      { to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
       { to: '/admin/notifications', label: 'Notifications', icon: Bell },
-      { to: '/admin/audit-logs', label: 'Audit Logs', icon: History }
+      { to: '/admin/profile', label: 'My Profile', icon: User }
     ];
   }
 
   if (role === 'official') {
     return [
       { to: '/official', label: 'Dashboard', icon: LayoutDashboard, end: true },
-      { to: '/official/profile', label: 'My Profile', icon: User },
-      { to: '/official/announcements/new', label: 'Create Announcement', icon: FilePlus2 },
-      { to: '/official/announcements', label: 'My Announcements', icon: Megaphone, end: true },
-      { to: '/official/manage', label: 'Manage Announcements', icon: ClipboardCheck },
       { to: '/official/reports', label: 'Citizen Reports', icon: FileText },
-      { to: '/official/notifications', label: 'Notifications', icon: Bell }
+      { to: '/official/announcements/new', label: 'Create Announcement', icon: FilePlus2 },
+      { to: '/official/manage', label: 'Manage Announcements', icon: ClipboardCheck },
+      { to: '/official/announcements', label: 'My Announcements', icon: Megaphone, end: true },
+      { to: '/official/notifications', label: 'Notifications', icon: Bell },
+      { to: '/official/profile', label: 'My Profile', icon: User }
     ];
   }
 
   return [
     { to: '/citizen', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/citizen/profile', label: 'My Profile', icon: User },
     { to: '/citizen/reports', label: 'My Reports', icon: FileText },
-    { to: '/citizen/notifications', label: 'Notifications', icon: Bell }
+    { to: '/citizen/notifications', label: 'Notifications', icon: Bell },
+    { to: '/citizen/profile', label: 'My Profile', icon: User }
   ];
 }
 

@@ -246,17 +246,48 @@ router.patch('/departments/:id', async (req, res, next) => {
   }
 });
 
-// Immutable Audit Logs
+// Immutable Audit Logs (essentials with resolved target labels & filtering)
 router.get('/audit-logs', async (req, res, next) => {
   try {
     const limit = Math.min(200, Math.max(10, parseInt(req.query.limit || '100', 10)));
+    const targetType = req.query.target_type?.trim() || null;
+    const search = req.query.search?.trim() ? `%${req.query.search.trim()}%` : null;
+
     const { rows } = await query(
-      `SELECT l.*, u.email AS actor_email, u.full_name AS actor_name
+      `SELECT l.id,
+              l.created_at,
+              l.action,
+              l.actor_role,
+              u.full_name AS actor_name,
+              u.email AS actor_email,
+              l.target_type,
+              COALESCE(
+                a.title,
+                tu.full_name,
+                d.name,
+                dev.device_code
+              ) AS target_label,
+              l.previous_status,
+              l.new_status,
+              l.reason
        FROM audit_logs l
        LEFT JOIN users u ON u.id = l.actor_id
+       LEFT JOIN alerts a ON l.target_type = 'alert' AND a.id = l.target_id
+       LEFT JOIN users tu ON l.target_type = 'user' AND tu.id = l.target_id
+       LEFT JOIN departments d ON l.target_type = 'department' AND d.id = l.target_id
+       LEFT JOIN iot_devices dev ON l.target_type = 'iot_device' AND dev.id = l.target_id
+       WHERE ($1::text IS NULL OR l.target_type = $1)
+         AND (
+           $2::text IS NULL OR
+           l.action ILIKE $2 OR
+           COALESCE(u.full_name, '') ILIKE $2 OR
+           COALESCE(u.email, '') ILIKE $2 OR
+           COALESCE(a.title, tu.full_name, d.name, dev.device_code, '') ILIKE $2 OR
+           COALESCE(l.reason, '') ILIKE $2
+         )
        ORDER BY l.created_at DESC
-       LIMIT $1`,
-      [limit]
+       LIMIT $3`,
+      [targetType, search, limit]
     );
     return res.json({ logs: rows });
   } catch (err) {
