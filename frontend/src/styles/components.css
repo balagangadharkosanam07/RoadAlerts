@@ -383,8 +383,8 @@
   inline-size: 42px;
   block-size: 42px;
   border-radius: var(--radius-md);
-  background: #f59e0b;
-  color: #0f172a;
+  background: var(--color-blue-600);
+  color: #ffffff;
 }
 
 .brand-text {
