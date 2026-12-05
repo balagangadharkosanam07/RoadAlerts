@@ -1,8 +1,9 @@
 import mqtt from 'mqtt';
 import { env } from '../config/env.js';
-import { query, withTransaction } from '../config/db.js';
+import { withTransaction } from '../config/db.js';
 import { logAudit } from './auditService.js';
 import { notifyRole } from './notificationService.js';
+import { broadcastAlertEvent } from './wsHub.js';
 
 // In-memory debounce/snapshot state per device_code to prevent 2s DB bloat & alert spam
 const deviceRuntimeState = new Map();
@@ -39,7 +40,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
   const waterLevelCm =
     rawLevel !== null && rawLevel !== undefined ? Number(Number(rawLevel).toFixed(2)) : null;
 
-  return withTransaction(async (client) => {
+  const outcome = await withTransaction(async (client) => {
     const { rows: devRows } = await client.query(
       `SELECT d.*, t.warning_cm, t.critical_cm, t.recovery_cm, t.debounce_readings, t.offline_timeout_sec
        FROM iot_devices d
@@ -60,6 +61,8 @@ export async function processDeviceTelemetry(deviceCode, payload) {
       err.status = 403;
       throw err;
     }
+
+    const wasOffline = device.status !== 'online';
 
     await client.query(
       `UPDATE iot_devices
@@ -84,6 +87,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
 
     let linkedAlertId = activeAlert?.id || null;
     let stateChanged = false;
+    let wsEventType = null;
 
     if (readingSeverity !== 'normal') {
       runtime.consecutiveHazardCount += 1;
@@ -128,6 +132,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
 
           linkedAlertId = inserted[0].id;
           stateChanged = true;
+          wsEventType = 'iot_alert_created';
 
           await logAudit(
             {
@@ -176,6 +181,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
           ]
         );
         stateChanged = true;
+        wsEventType = 'iot_alert_updated';
       }
     } else {
       runtime.consecutiveHazardCount = 0;
@@ -197,6 +203,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
             [activeAlert.id]
           );
           stateChanged = true;
+          wsEventType = 'iot_alert_recovered';
           runtime.consecutiveRecoveryCount = 0;
 
           await logAudit(
@@ -231,9 +238,33 @@ export async function processDeviceTelemetry(deviceCode, payload) {
       deviceCode,
       severity: readingSeverity,
       activeAlertId: linkedAlertId,
-      stateChanged
+      stateChanged,
+      wasOffline,
+      wsEventType
     };
   });
+
+  if (outcome.wsEventType) {
+    broadcastAlertEvent({
+      type: outcome.wsEventType,
+      deviceCode: outcome.deviceCode,
+      alertId: outcome.activeAlertId,
+      severity: outcome.severity,
+      waterLevelCm
+    });
+  } else if (outcome.wasOffline) {
+    broadcastAlertEvent({
+      type: 'iot_device_online',
+      deviceCode: outcome.deviceCode
+    });
+  }
+
+  return {
+    deviceCode: outcome.deviceCode,
+    severity: outcome.severity,
+    activeAlertId: outcome.activeAlertId,
+    stateChanged: outcome.stateChanged
+  };
 }
 
 /**
@@ -276,19 +307,72 @@ export function startEmqxBridge() {
 }
 
 /**
- * Marks devices offline if they haven't communicated within offline_timeout_sec.
+ * Marks devices offline when telemetry stops within offline_timeout_sec,
+ * and auto-clears any active IoT alerts for offline devices so no stale
+ * IoT alert remains displayed when no data is arriving.
  */
 export async function checkOfflineDevices() {
   try {
-    await query(
-      `UPDATE iot_devices d
-       SET status = 'offline', updated_at = NOW()
-       FROM device_thresholds t
-       WHERE t.iot_device_id = d.id
-         AND d.status = 'online'
-         AND d.last_seen_at IS NOT NULL
-         AND d.last_seen_at < NOW() - (t.offline_timeout_sec || ' seconds')::interval`
-    );
+    const result = await withTransaction(async (client) => {
+      const { rows: offlinedDevices } = await client.query(
+        `UPDATE iot_devices d
+         SET status = 'offline', updated_at = NOW()
+         FROM device_thresholds t
+         WHERE t.iot_device_id = d.id
+           AND d.status = 'online'
+           AND d.last_seen_at IS NOT NULL
+           AND d.last_seen_at < NOW() - (t.offline_timeout_sec || ' seconds')::interval
+         RETURNING d.id, d.device_code`
+      );
+
+      for (const dev of offlinedDevices) {
+        deviceRuntimeState.delete(dev.device_code);
+      }
+
+      const { rows: clearedAlerts } = await client.query(
+        `UPDATE alerts a
+         SET status = 'resolved',
+             resolved_at = NOW(),
+             resolution_note = 'IoT telemetry stopped — device offline.',
+             updated_at = NOW()
+         FROM iot_devices d
+         WHERE a.source_type = 'iot'
+           AND a.iot_device_id = d.id
+           AND d.status = 'offline'
+           AND a.status = 'active'
+         RETURNING a.id, d.device_code`
+      );
+
+      for (const cleared of clearedAlerts) {
+        deviceRuntimeState.delete(cleared.device_code);
+        await logAudit(
+          {
+            actorRole: 'iot',
+            action: 'IOT_DEVICE_OFFLINE_CLEARED',
+            targetType: 'alert',
+            targetId: cleared.id,
+            previousStatus: 'active',
+            newStatus: 'resolved',
+            metadata: { deviceCode: cleared.device_code }
+          },
+          client
+        );
+      }
+
+      return { offlinedDevices, clearedAlerts };
+    });
+
+    if (result.clearedAlerts.length > 0) {
+      broadcastAlertEvent({
+        type: 'iot_alert_cleared',
+        alerts: result.clearedAlerts
+      });
+    } else if (result.offlinedDevices.length > 0) {
+      broadcastAlertEvent({
+        type: 'iot_device_offline',
+        devices: result.offlinedDevices
+      });
+    }
   } catch {
     // Ignore when DB is not configured
   }

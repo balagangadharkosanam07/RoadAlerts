@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAlertsWebSocket } from '../../hooks/useAlertsWebSocket';
 import { api, getApiErrorMessage } from '../../services/api';
 import { formatTimestamp } from '../../utils/formatters';
 
@@ -31,6 +32,8 @@ export default function AdminIotDevicesPage() {
     document.title = 'IoT Device Management | Road Alerts Admin';
     loadDevices();
   }, [loadDevices]);
+
+  useAlertsWebSocket(loadDevices);
 
   const handleRegister = async (e) => {
     e.preventDefault();

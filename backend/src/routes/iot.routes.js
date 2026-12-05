@@ -92,7 +92,7 @@ router.post('/devices', authenticate, requireRole('admin'), async (req, res, nex
       warning_cm = 5,
       critical_cm = 15,
       recovery_cm = 3,
-      debounce_readings = 3,
+      debounce_readings = 1,
       offline_timeout_sec = 10
     } = req.body;
 

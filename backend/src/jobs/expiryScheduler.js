@@ -7,7 +7,7 @@ export function startBackgroundSchedulers() {
   checkOfflineDevices();
 
   const expiryTimer = setInterval(processExpiredAlerts, 60_000);
-  const deviceTimer = setInterval(checkOfflineDevices, 15_000);
+  const deviceTimer = setInterval(checkOfflineDevices, 5_000);
 
   return () => {
     clearInterval(expiryTimer);

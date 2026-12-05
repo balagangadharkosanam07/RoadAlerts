@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Filter, Map, MapPin, RotateCcw, Search } from 'lucide-react';
 import AlertCard from './AlertCard';
 import MapView from './MapView';
+import { useAlertsWebSocket } from '../../hooks/useAlertsWebSocket';
 import { api, getApiErrorMessage } from '../../services/api';
 import { supabase } from '../../services/supabaseClient';
 
@@ -85,6 +86,13 @@ export default function RoadAlertsFeed({ heading = 'Road Alerts' }) {
   useEffect(() => {
     fetchAlerts();
   }, [fetchAlerts]);
+
+  useAlertsWebSocket(
+    useCallback(() => {
+      fetchAlerts();
+    }, [fetchAlerts]),
+    ['iot_alert_created', 'iot_alert_updated', 'iot_alert_recovered', 'iot_alert_cleared']
+  );
 
   useEffect(() => {
     if (!supabase) return undefined;
