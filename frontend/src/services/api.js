@@ -25,6 +25,25 @@ export const api = axios.create({
   timeout: 15000
 });
 
+/**
+ * Single-flight session refresh so concurrent StrictMode mounts or simultaneous
+ * 401 retries never send racing requests for the same single-use refresh cookie.
+ */
+export function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true, timeout: 15000 })
+      .then((res) => {
+        setAccessToken(res.data.accessToken);
+        return res.data;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 api.interceptors.request.use((config) => {
   if (inMemoryAccessToken) {
     config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
@@ -47,19 +66,8 @@ api.interceptors.response.use(
     ) {
       original._retry = true;
       try {
-        if (!refreshPromise) {
-          refreshPromise = axios
-            .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
-            .then((res) => {
-              setAccessToken(res.data.accessToken);
-              return res.data.accessToken;
-            })
-            .finally(() => {
-              refreshPromise = null;
-            });
-        }
-        const nextToken = await refreshPromise;
-        original.headers.Authorization = `Bearer ${nextToken}`;
+        const data = await refreshSession();
+        original.headers.Authorization = `Bearer ${data.accessToken}`;
         return api(original);
       } catch (refreshErr) {
         setAccessToken(null);

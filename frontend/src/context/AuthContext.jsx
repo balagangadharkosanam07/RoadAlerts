@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, setAccessToken, setOnUnauthorized } from '../services/api';
+import { api, refreshSession, setAccessToken, setOnUnauthorized } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -17,18 +17,22 @@ export function AuthProvider({ children }) {
     setOnUnauthorized(clearSession);
   }, [clearSession]);
 
-  // Attempt silent refresh on initial load using HTTP-only cookie
+  // Attempt silent refresh on initial load using HTTP-only cookie (single-flight safe in StrictMode)
   useEffect(() => {
     let active = true;
     async function restoreSession() {
       try {
-        const res = await api.post('/auth/refresh');
+        const data = await refreshSession();
         if (!active) return;
-        setAccessToken(res.data.accessToken);
-        setUser(res.data.user);
-        const me = await api.get('/auth/me');
-        if (active && me.data?.settings) {
-          setSettings(me.data.settings);
+        setAccessToken(data.accessToken);
+        setUser(data.user);
+        try {
+          const me = await api.get('/auth/me');
+          if (active && me.data?.settings) {
+            setSettings(me.data.settings);
+          }
+        } catch {
+          // Non-fatal: keep restored session even if optional settings fetch fails
         }
       } catch {
         if (active) clearSession();

@@ -32,12 +32,13 @@ function setRefreshCookie(res, rawToken) {
   });
 }
 
-async function issueSessionTokens(user, res) {
+async function issueSessionTokens(user, res, dbClient = null) {
   const accessToken = signAccessToken(user);
   const rawRefresh = crypto.randomBytes(48).toString('hex');
   const expiresAt = new Date(Date.now() + env.jwtRefreshTtlDays * 24 * 60 * 60 * 1000);
+  const exec = dbClient ? dbClient.query.bind(dbClient) : query;
 
-  await query(
+  await exec(
     `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
      VALUES ($1, $2, $3)`,
     [user.id, hashToken(rawRefresh), expiresAt]
@@ -329,45 +330,52 @@ router.post('/refresh', async (req, res, next) => {
     }
 
     const tokenHash = hashToken(rawRefresh);
-    const { rows } = await query(
-      `SELECT rt.*, u.id AS uid, u.email, u.full_name, u.phone, u.city, u.area,
-              u.role, u.department_id, u.official_role, u.employee_badge_id,
-              u.is_active, u.approval_status, u.created_at, d.name AS department_name
-       FROM refresh_tokens rt
-       JOIN users u ON u.id = rt.user_id
-       LEFT JOIN departments d ON d.id = u.department_id
-       WHERE rt.token_hash = $1`,
-      [tokenHash]
-    );
+    const result = await withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `SELECT rt.*, u.id AS uid, u.email, u.full_name, u.phone, u.city, u.area,
+                u.role, u.department_id, u.official_role, u.employee_badge_id,
+                u.is_active, u.approval_status, u.created_at, d.name AS department_name
+         FROM refresh_tokens rt
+         JOIN users u ON u.id = rt.user_id
+         LEFT JOIN departments d ON d.id = u.department_id
+         WHERE rt.token_hash = $1
+         FOR UPDATE OF rt`,
+        [tokenHash]
+      );
 
-    const record = rows[0];
-    if (!record || record.revoked_at || new Date(record.expires_at) <= new Date()) {
-      return res.status(401).json({ error: 'Refresh token is invalid or expired.' });
-    }
-    if (!record.is_active) {
-      return res.status(403).json({ error: 'Account deactivated.' });
-    }
+      const record = rows[0];
+      if (!record || record.revoked_at || new Date(record.expires_at) <= new Date()) {
+        return { errorStatus: 401, error: 'Refresh token is invalid or expired.' };
+      }
+      if (!record.is_active) {
+        return { errorStatus: 403, error: 'Account deactivated.' };
+      }
 
-    // Rotate refresh token
-    await query('UPDATE refresh_tokens SET revoked_at = NOW() WHERE id = $1', [record.id]);
-    const userObj = {
-      id: record.uid,
-      email: record.email,
-      full_name: record.full_name,
-      phone: record.phone,
-      city: record.city,
-      area: record.area,
-      role: record.role,
-      department_id: record.department_id,
-      department_name: record.department_name,
-      official_role: record.official_role,
-      employee_badge_id: record.employee_badge_id,
-      is_active: record.is_active,
-      approval_status: record.approval_status,
-      created_at: record.created_at
-    };
-    const accessToken = await issueSessionTokens(userObj, res);
-    return res.json({ accessToken, user: sanitizeUser(userObj) });
+      await client.query('UPDATE refresh_tokens SET revoked_at = NOW() WHERE id = $1', [record.id]);
+      const userObj = {
+        id: record.uid,
+        email: record.email,
+        full_name: record.full_name,
+        phone: record.phone,
+        city: record.city,
+        area: record.area,
+        role: record.role,
+        department_id: record.department_id,
+        department_name: record.department_name,
+        official_role: record.official_role,
+        employee_badge_id: record.employee_badge_id,
+        is_active: record.is_active,
+        approval_status: record.approval_status,
+        created_at: record.created_at
+      };
+      const accessToken = await issueSessionTokens(userObj, res, client);
+      return { accessToken, user: sanitizeUser(userObj) };
+    });
+
+    if (result.errorStatus) {
+      return res.status(result.errorStatus).json({ error: result.error });
+    }
+    return res.json(result);
   } catch (err) {
     return next(err);
   }
