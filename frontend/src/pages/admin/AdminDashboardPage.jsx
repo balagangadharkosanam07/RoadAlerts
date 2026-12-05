@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ClipboardCheck, Cpu, History, ShieldAlert, Users } from 'lucide-react';
+import { ClipboardCheck, Cpu, ShieldAlert, Users } from 'lucide-react';
+import RoadAlertsFeed from '../../components/alerts/RoadAlertsFeed';
 import StatusCard from '../../components/iot/StatusCard';
 import { api, getApiErrorMessage } from '../../services/api';
 
@@ -30,14 +30,6 @@ export default function AdminDashboardPage() {
             System-wide governance across citizens, government officials, IoT devices, and alerts.
           </p>
         </div>
-        <div className="page-actions">
-          <Link to="/admin/approvals" className="btn btn--primary">
-            Official Approvals
-          </Link>
-          <Link to="/admin/audit-logs" className="btn">
-            Audit Logs
-          </Link>
-        </div>
       </div>
 
       {error && (
@@ -58,23 +50,7 @@ export default function AdminDashboardPage() {
         <StatusCard label="Online IoT Devices" value={onlineDevices} tone="blue" icon={Cpu} />
       </section>
 
-      <div className="card-grid">
-        <Link to="/admin/approvals" className="card">
-          <h2 className="panel-title">Official Registration Approvals</h2>
-          <p className="panel-subtitle">Verify badge IDs and approve or reject department officials.</p>
-        </Link>
-        <Link to="/admin/iot" className="card">
-          <h2 className="panel-title">IoT Device Registry &amp; Thresholds</h2>
-          <p className="panel-subtitle">Manage ESP32 nodes, water-level thresholds, and timeouts.</p>
-        </Link>
-        <Link to="/admin/audit-logs" className="card">
-          <h2 className="panel-title">
-            <History size={16} aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }} />{' '}
-            Immutable Audit Logs
-          </h2>
-          <p className="panel-subtitle">Inspect verification, resolution, removal, and user actions.</p>
-        </Link>
-      </div>
+      <RoadAlertsFeed heading="Road Alerts" />
     </div>
   );
 }

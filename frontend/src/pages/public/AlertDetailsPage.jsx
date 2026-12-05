@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -23,7 +23,18 @@ import {
 
 export default function AlertDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const dashboardHome =
+    user?.role === 'admin'
+      ? '/admin'
+      : user?.role === 'official'
+        ? '/official'
+        : '/citizen';
+  const handleBack = () => {
+    if (window.history.length > 1) navigate(-1);
+    else navigate(dashboardHome);
+  };
   const [alert, setAlert] = useState(null);
   const [duplicates, setDuplicates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -136,9 +147,9 @@ export default function AlertDetailsPage() {
               <p className="banner-text">{error || 'Alert could not be found.'}</p>
             </div>
           </div>
-          <Link to="/alerts" className="btn">
-            Back to Alerts
-          </Link>
+          <button type="button" className="btn" onClick={handleBack}>
+            Back
+          </button>
         </div>
       </div>
     );
@@ -153,10 +164,10 @@ export default function AlertDetailsPage() {
   return (
     <div>
       <div style={{ marginBlockEnd: '1rem' }}>
-        <Link to="/alerts" className="btn btn--sm">
+        <button type="button" className="btn btn--sm" onClick={handleBack}>
           <ArrowLeft size={14} aria-hidden="true" />
-          Back to Road Alerts
-        </Link>
+          Back
+        </button>
       </div>
 
       {actionError && (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ClipboardCheck, FilePlus2, Megaphone } from 'lucide-react';
+import { ClipboardCheck, Megaphone } from 'lucide-react';
+import RoadAlertsFeed from '../../components/alerts/RoadAlertsFeed';
 import StatusCard from '../../components/iot/StatusCard';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -8,17 +8,17 @@ import { api } from '../../services/api';
 export default function OfficialDashboardPage() {
   const { user } = useAuth();
   const [announcements, setAnnouncements] = useState([]);
-  const [pendingReports, setPendingReports] = useState([]);
+  const [citizenReports, setCitizenReports] = useState([]);
 
   useEffect(() => {
     document.title = 'Official Dashboard | Road Alerts';
     Promise.all([
       api.get('/announcements/mine', { params: { scope: 'mine' } }),
-      api.get('/reports/queue', { params: { status: 'pending_review' } })
+      api.get('/reports/queue', { params: { status: 'active' } })
     ])
       .then(([annRes, repRes]) => {
         setAnnouncements(annRes.data.announcements || []);
-        setPendingReports(repRes.data.reports || []);
+        setCitizenReports(repRes.data.reports || []);
       })
       .catch(() => {});
   }, []);
@@ -32,17 +32,8 @@ export default function OfficialDashboardPage() {
           <h1 className="page-title">Government Official Dashboard</h1>
           <p className="page-description">
             Department: <strong>{user?.department_name || 'Authorized Official'}</strong>.
-            Publish official road advisories and review citizen reports.
+            Monitor active road alerts and manage official advisories.
           </p>
-        </div>
-        <div className="page-actions">
-          <Link to="/official/announcements/new" className="btn btn--green">
-            <FilePlus2 size={16} aria-hidden="true" />
-            Create Announcement
-          </Link>
-          <Link to="/official/reports" className="btn btn--primary">
-            Review Citizen Reports
-          </Link>
         </div>
       </div>
 
@@ -55,12 +46,14 @@ export default function OfficialDashboardPage() {
           icon={Megaphone}
         />
         <StatusCard
-          label="Pending Citizen Reports"
-          value={pendingReports.length}
+          label="Active Citizen Reports"
+          value={citizenReports.length}
           tone="amber"
           icon={ClipboardCheck}
         />
       </section>
+
+      <RoadAlertsFeed heading="Road Alerts" />
     </div>
   );
 }

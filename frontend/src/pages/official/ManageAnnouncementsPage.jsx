@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, FilePlus2, Trash2 } from 'lucide-react';
+import { CheckCircle2, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { api, getApiErrorMessage } from '../../services/api';
 import { formatShortDateTime } from '../../utils/formatters';
@@ -60,10 +60,6 @@ export default function ManageAnnouncementsPage({ scope = 'mine', title = 'My An
           <h1 className="page-title">{title}</h1>
           <p className="page-description">Resolve cleared advisories or soft-remove outdated notices.</p>
         </div>
-        <Link to="/official/announcements/new" className="btn btn--green">
-          <FilePlus2 size={16} aria-hidden="true" />
-          New Announcement
-        </Link>
       </div>
 
       {error && (

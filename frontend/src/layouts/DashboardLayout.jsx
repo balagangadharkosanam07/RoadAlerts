@@ -12,7 +12,6 @@ import {
   History,
   LayoutDashboard,
   LogOut,
-  MapPin,
   Megaphone,
   Menu,
   Plus,
@@ -37,7 +36,6 @@ function getSidebarItems(role) {
       { to: '/admin/departments', label: 'Department Management', icon: Building2 },
       { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
       { to: '/admin/reports', label: 'Citizen Reports', icon: FileText },
-      { to: '/alerts', label: 'Road Alerts', icon: MapPin },
       { to: '/admin/iot', label: 'IoT Device Management', icon: Cpu },
       { to: '/admin/notifications', label: 'Notifications', icon: Bell },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: History }
@@ -52,7 +50,6 @@ function getSidebarItems(role) {
       { to: '/official/announcements', label: 'My Announcements', icon: Megaphone, end: true },
       { to: '/official/manage', label: 'Manage Announcements', icon: ClipboardCheck },
       { to: '/official/reports', label: 'Citizen Reports', icon: FileText },
-      { to: '/alerts', label: 'Road Alerts', icon: MapPin },
       { to: '/official/notifications', label: 'Notifications', icon: Bell }
     ];
   }
@@ -61,7 +58,6 @@ function getSidebarItems(role) {
     { to: '/citizen', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/citizen/profile', label: 'My Profile', icon: User },
     { to: '/citizen/reports', label: 'My Reports', icon: FileText },
-    { to: '/alerts', label: 'Road Alerts', icon: MapPin },
     { to: '/citizen/notifications', label: 'Notifications', icon: Bell }
   ];
 }
@@ -288,10 +284,6 @@ export default function DashboardLayout() {
             >
               <Bell size={18} aria-hidden="true" />
               {unreadCount > 0 && <span className="notif-count">{unreadCount}</span>}
-            </Link>
-
-            <Link to="/alerts" className="btn btn--sm">
-              Road Alerts
             </Link>
           </div>
         </header>
