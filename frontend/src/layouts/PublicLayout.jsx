@@ -39,12 +39,15 @@ export default function PublicLayout() {
             <NavLink to="/" end className="public-nav-link">
               Home
             </NavLink>
-            <NavLink to="/alerts" className="public-nav-link">
-              Road Alerts
-            </NavLink>
-            <NavLink to="/iot-live" className="public-nav-link">
-              Live IoT Monitor
-            </NavLink>
+            <a href="/#about" className="public-nav-link">
+              About
+            </a>
+            <a href="/#how-it-works" className="public-nav-link">
+              How It Works
+            </a>
+            <a href="/#alert-categories" className="public-nav-link">
+              Alert Categories
+            </a>
           </nav>
 
           <div className="public-actions">
@@ -107,14 +110,19 @@ export default function PublicLayout() {
                   </NavLink>
                 </li>
                 <li>
-                  <NavLink to="/alerts" className="nav-link" onClick={closeMenu}>
-                    Road Alerts
-                  </NavLink>
+                  <a href="/#about" className="nav-link" onClick={closeMenu}>
+                    About
+                  </a>
                 </li>
                 <li>
-                  <NavLink to="/iot-live" className="nav-link" onClick={closeMenu}>
-                    Live IoT Monitor
-                  </NavLink>
+                  <a href="/#how-it-works" className="nav-link" onClick={closeMenu}>
+                    How It Works
+                  </a>
+                </li>
+                <li>
+                  <a href="/#alert-categories" className="nav-link" onClick={closeMenu}>
+                    Alert Categories
+                  </a>
                 </li>
                 <li>
                   <NavLink to="/login" className="nav-link" onClick={closeMenu}>
@@ -146,12 +154,13 @@ export default function PublicLayout() {
           <div>
             <strong>Road Alerts</strong> — Smart Road Monitoring and Alert System
             <div className="muted">
-              Service Area: Vijayawada &amp; VVIT Nambur Corridor, Andhra Pradesh, India
+              Service Area: Vijayawada &amp; VVIT University, Nambur, Guntur District, AP
             </div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-            <Link to="/alerts">Active Alerts</Link>
-            <Link to="/iot-live">Live IoT Sensor</Link>
+            <a href="/#about">About</a>
+            <a href="/#alert-categories">Alert Categories</a>
+            <a href="/#how-it-works">How It Works</a>
             <Link to="/register/official">Official Portal</Link>
             <Link to="/admin/login">Admin Login</Link>
           </div>

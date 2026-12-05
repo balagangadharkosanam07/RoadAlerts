@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity,
   Bell,
   Building2,
   ChevronLeft,
@@ -38,8 +37,8 @@ function getSidebarItems(role) {
       { to: '/admin/departments', label: 'Department Management', icon: Building2 },
       { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
       { to: '/admin/reports', label: 'Citizen Reports', icon: FileText },
+      { to: '/alerts', label: 'Road Alerts', icon: MapPin },
       { to: '/admin/iot', label: 'IoT Device Management', icon: Cpu },
-      { to: '/iot-live', label: 'Live IoT Monitor', icon: Activity },
       { to: '/admin/notifications', label: 'Notifications', icon: Bell },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
       { to: '/admin/settings', label: 'Settings', icon: Settings }
@@ -55,7 +54,6 @@ function getSidebarItems(role) {
       { to: '/official/manage', label: 'Manage Announcements', icon: ClipboardCheck },
       { to: '/official/reports', label: 'Citizen Reports', icon: FileText },
       { to: '/alerts', label: 'Road Alerts', icon: MapPin },
-      { to: '/iot-live', label: 'Live IoT Monitor', icon: Activity },
       { to: '/official/notifications', label: 'Notifications', icon: Bell },
       { to: '/official/settings', label: 'Settings', icon: Settings }
     ];
@@ -66,7 +64,6 @@ function getSidebarItems(role) {
     { to: '/citizen/profile', label: 'My Profile', icon: User },
     { to: '/citizen/reports', label: 'My Reports', icon: FileText },
     { to: '/alerts', label: 'Road Alerts', icon: MapPin },
-    { to: '/iot-live', label: 'Live IoT Monitor', icon: Activity },
     { to: '/citizen/notifications', label: 'Notifications', icon: Bell },
     { to: '/citizen/settings', label: 'Settings', icon: Settings }
   ];
@@ -279,7 +276,7 @@ export default function DashboardLayout() {
             </Link>
 
             <Link to="/alerts" className="btn btn--sm">
-              Public Feed
+              Road Alerts
             </Link>
           </div>
         </header>

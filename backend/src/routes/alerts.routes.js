@@ -1,6 +1,6 @@
 import express from 'express';
 import { query, withTransaction } from '../config/db.js';
-import { authenticate, optionalAuthenticate } from '../middleware/authJwt.js';
+import { authenticate } from '../middleware/authJwt.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { findDuplicateCandidates } from '../services/alertService.js';
 import { logAudit } from '../services/auditService.js';
@@ -8,8 +8,8 @@ import { createNotification } from '../services/notificationService.js';
 
 const router = express.Router();
 
-// Paginated, backend-filtered alert listing
-router.get('/', optionalAuthenticate, async (req, res, next) => {
+// Paginated, backend-filtered alert listing (authentication required)
+router.get('/', authenticate, async (req, res, next) => {
   try {
     const {
       source, // comma-separated: iot,government,citizen
@@ -229,8 +229,8 @@ router.get('/duplicates/check', authenticate, async (req, res, next) => {
   }
 });
 
-// Single Alert Details
-router.get('/:id', optionalAuthenticate, async (req, res, next) => {
+// Single Alert Details (authentication required)
+router.get('/:id', authenticate, async (req, res, next) => {
   try {
     const { id } = req.params;
     const isPrivileged = req.user && ['official', 'admin'].includes(req.user.role);

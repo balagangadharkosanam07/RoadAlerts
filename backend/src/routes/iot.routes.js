@@ -44,8 +44,8 @@ router.post('/devices/:deviceCode/telemetry', async (req, res, next) => {
   }
 });
 
-// Public read-only summary of registered IoT devices (non-secret fields only)
-router.get('/devices/public', async (_req, res, next) => {
+// Authenticated read-only summary of registered IoT devices (non-secret fields only)
+router.get('/devices/public', authenticate, async (_req, res, next) => {
   try {
     const { rows } = await query(
       `SELECT d.id, d.device_code, d.device_name, d.college_name, d.location_name, d.address,

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../../services/api';
 import { formatTimestamp } from '../../utils/formatters';
 
@@ -75,9 +74,6 @@ export default function AdminIotDevicesPage() {
             Manage ESP32 monitoring nodes, thresholds, and device authentication.
           </p>
         </div>
-        <Link to="/iot-live" className="btn btn--primary">
-          Open Live 2s Monitor
-        </Link>
       </div>
 
       {error && (

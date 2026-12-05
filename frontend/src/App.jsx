@@ -11,7 +11,6 @@ import AdminUsersPage from './pages/admin/AdminUsersPage';
 import CitizenDashboardPage from './pages/citizen/CitizenDashboardPage';
 import CreateReportPage from './pages/citizen/CreateReportPage';
 import MyReportsPage from './pages/citizen/MyReportsPage';
-import LiveMonitorPage from './pages/iot/LiveMonitorPage';
 import CitizenReportsQueuePage from './pages/official/CitizenReportsQueuePage';
 import CreateAnnouncementPage from './pages/official/CreateAnnouncementPage';
 import ManageAnnouncementsPage from './pages/official/ManageAnnouncementsPage';
@@ -33,12 +32,9 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Website Routes */}
+          {/* Public Website Routes (website info & auth only — no alerts data without login) */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/alerts" element={<PublicAlertsPage />} />
-            <Route path="/alerts/:id" element={<AlertDetailsPage />} />
-            <Route path="/iot-live" element={<LiveMonitorPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/register/citizen" element={<RegisterCitizenPage />} />
@@ -51,6 +47,14 @@ export default function App() {
               path="/reset-password"
               element={<ForgotResetPasswordPage mode="reset" />}
             />
+          </Route>
+
+          {/* Protected Alerts Feed & Details (requires login as Citizen, Official, or Admin) */}
+          <Route element={<ProtectedRoute allowedRoles={['citizen', 'official', 'admin']} />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/alerts" element={<PublicAlertsPage />} />
+              <Route path="/alerts/:id" element={<AlertDetailsPage />} />
+            </Route>
           </Route>
 
           {/* Citizen Dashboard Routes */}

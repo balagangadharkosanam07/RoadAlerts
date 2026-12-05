@@ -118,7 +118,7 @@ export default function AlertDetailsPage() {
 
   if (loading) {
     return (
-      <div className="container">
+      <div>
         <div className="card empty-state" role="status">
           <strong>Loading alert details…</strong>
         </div>
@@ -128,7 +128,7 @@ export default function AlertDetailsPage() {
 
   if (error || !alert) {
     return (
-      <div className="container">
+      <div>
         <div className="banner banner--danger" role="alert">
           <div className="banner-body">
             <div>
@@ -151,7 +151,7 @@ export default function AlertDetailsPage() {
   const canModerate = user && ['official', 'admin'].includes(user.role);
 
   return (
-    <div className="container">
+    <div>
       <div style={{ marginBlockEnd: '1rem' }}>
         <Link to="/alerts" className="btn btn--sm">
           <ArrowLeft size={14} aria-hidden="true" />
@@ -377,11 +377,6 @@ export default function AlertDetailsPage() {
                   </>
                 )}
               </dl>
-              <div style={{ marginBlockStart: '0.75rem' }}>
-                <Link to="/iot-live" className="btn btn--sm btn--primary">
-                  Open Live 2s IoT Feed
-                </Link>
-              </div>
             </section>
           )}
 

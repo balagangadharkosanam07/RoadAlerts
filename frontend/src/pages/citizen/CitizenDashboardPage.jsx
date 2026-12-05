@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, CheckCircle2, Clock, FilePlus2, MapPin } from 'lucide-react';
+import { CheckCircle2, Clock, FilePlus2, MapPin } from 'lucide-react';
 import AlertCard from '../../components/alerts/AlertCard';
 import StatusCard from '../../components/iot/StatusCard';
 import { api } from '../../services/api';
@@ -31,17 +31,13 @@ export default function CitizenDashboardPage() {
         <div>
           <h1 className="page-title">Citizen Dashboard</h1>
           <p className="page-description">
-            Track your submitted road reports, view active city alerts, and monitor live IoT conditions.
+            Track your submitted road reports and view active IoT, Government, and Citizen alerts.
           </p>
         </div>
         <div className="page-actions">
           <Link to="/citizen/report/new" className="btn btn--orange">
             <FilePlus2 size={16} aria-hidden="true" />
             Report Road Issue
-          </Link>
-          <Link to="/iot-live" className="btn btn--primary">
-            <Activity size={16} aria-hidden="true" />
-            Live IoT Sensor
           </Link>
         </div>
       </div>
@@ -61,8 +57,8 @@ export default function CitizenDashboardPage() {
 
       {activeAlerts.length === 0 ? (
         <div className="card empty-state">
-          <strong>No active alerts loaded</strong>
-          <span>Check the public feed or Live IoT Monitor for real-time sensor readings.</span>
+          <strong>No active alerts yet</strong>
+          <span>Active IoT, Government, and verified Citizen alerts will appear here.</span>
         </div>
       ) : (
         <div className="card-grid">

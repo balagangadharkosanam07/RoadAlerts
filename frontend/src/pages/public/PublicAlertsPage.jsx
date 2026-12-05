@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Filter, Map, RotateCcw, Search } from 'lucide-react';
 import AlertCard from '../../components/alerts/AlertCard';
 import MapView from '../../components/alerts/MapView';
@@ -117,7 +116,7 @@ export default function PublicAlertsPage() {
   };
 
   return (
-    <div className="container">
+    <div>
       <div className="page-header">
         <div>
           <h1 className="page-title">Road Alerts Feed</h1>
@@ -135,9 +134,6 @@ export default function PublicAlertsPage() {
           <button type="button" className="btn" onClick={requestUserLocation}>
             Sort Nearest to Me
           </button>
-          <Link to="/iot-live" className="btn btn--primary">
-            Live IoT Sensor
-          </Link>
         </div>
       </div>
 
