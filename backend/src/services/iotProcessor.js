@@ -14,21 +14,24 @@ function getRuntime(deviceCode) {
       consecutiveHazardCount: 0,
       consecutiveRecoveryCount: 0,
       lastSnapshotAt: 0,
-      lastSeverity: 'normal'
+      lastSeverity: 'normal',
+      lastWaterLevelCm: null
     });
   }
   return deviceRuntimeState.get(deviceCode);
 }
 
 function classifyReading(waterDetected, waterLevelCm, thresholds) {
-  if (!waterDetected || waterLevelCm === null || waterLevelCm === undefined) {
+  if (!waterDetected) {
     return 'normal';
   }
-  const lvl = Number(waterLevelCm);
-  if (!Number.isFinite(lvl)) return 'normal';
-  if (lvl >= Number(thresholds.critical_cm)) return 'critical';
-  if (lvl >= Number(thresholds.warning_cm)) return 'high';
-  return 'normal';
+  if (waterLevelCm !== null && waterLevelCm !== undefined) {
+    const lvl = Number(waterLevelCm);
+    if (Number.isFinite(lvl) && lvl >= Number(thresholds.critical_cm)) {
+      return 'critical';
+    }
+  }
+  return 'high';
 }
 
 /**
@@ -99,11 +102,15 @@ export async function processDeviceTelemetry(deviceCode, payload) {
         );
         const categoryId = catRows[0]?.id;
         if (categoryId) {
+          const levelText =
+            waterLevelCm !== null && Number.isFinite(waterLevelCm)
+              ? `${waterLevelCm.toFixed(2)} cm`
+              : 'detected';
           const title =
             readingSeverity === 'critical'
               ? `Critical Road Waterlogging at ${device.location_name}`
-              : `Road Waterlogging Warning at ${device.location_name}`;
-          const description = `Automated IoT alert from ${device.device_name} (${device.device_code}). Water level reached ${waterLevelCm?.toFixed(2)} cm.`;
+              : `Waterlogging Alert at ${device.location_name}`;
+          const description = `Automated IoT alert from ${device.device_name} (${device.device_code}). Water level: ${levelText}.`;
 
           const { rows: inserted } = await client.query(
             `INSERT INTO alerts (
@@ -167,7 +174,14 @@ export async function processDeviceTelemetry(deviceCode, payload) {
             client
           );
         }
-      } else if (activeAlert && activeAlert.severity !== readingSeverity) {
+      } else if (
+        activeAlert &&
+        (activeAlert.severity !== readingSeverity || runtime.lastWaterLevelCm !== waterLevelCm)
+      ) {
+        const levelText =
+          waterLevelCm !== null && Number.isFinite(waterLevelCm)
+            ? `${waterLevelCm.toFixed(2)} cm`
+            : 'detected';
         await client.query(
           `UPDATE alerts
            SET severity = $1,
@@ -176,7 +190,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
            WHERE id = $3`,
           [
             readingSeverity,
-            `Automated IoT alert from ${device.device_name} (${device.device_code}). Latest water level: ${waterLevelCm?.toFixed(2)} cm.`,
+            `Automated IoT alert from ${device.device_name} (${device.device_code}). Water level: ${levelText}.`,
             activeAlert.id
           ]
         );
@@ -186,18 +200,14 @@ export async function processDeviceTelemetry(deviceCode, payload) {
     } else {
       runtime.consecutiveHazardCount = 0;
 
-      // Apply hysteresis recovery threshold before auto-resolving active alert
-      const belowRecovery =
-        !waterDetected || waterLevelCm === null || waterLevelCm <= Number(device.recovery_cm);
-
-      if (activeAlert && belowRecovery) {
+      if (activeAlert && !waterDetected) {
         runtime.consecutiveRecoveryCount += 1;
         if (runtime.consecutiveRecoveryCount >= device.debounce_readings) {
           await client.query(
             `UPDATE alerts
              SET status = 'resolved',
                  resolved_at = NOW(),
-                 resolution_note = 'Water level recovered below configured hysteresis threshold.',
+                 resolution_note = 'No water detected — cleared automatically.',
                  updated_at = NOW()
              WHERE id = $1`,
             [activeAlert.id]
@@ -222,7 +232,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
       }
     }
 
-    // Store snapshot in PostgreSQL ONLY on state transition or once every 60 seconds
+    // Store snapshot in PostgreSQL on state/level change or once every 60 seconds
     const now = Date.now();
     if (stateChanged || now - runtime.lastSnapshotAt >= 60_000) {
       await client.query(
@@ -234,6 +244,7 @@ export async function processDeviceTelemetry(deviceCode, payload) {
     }
 
     runtime.lastSeverity = readingSeverity;
+    runtime.lastWaterLevelCm = waterLevelCm;
     return {
       deviceCode,
       severity: readingSeverity,

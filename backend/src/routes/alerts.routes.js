@@ -173,6 +173,9 @@ router.get('/', authenticate, async (req, res, next) => {
              dev.device_name AS iot_device_name,
              dev.status AS iot_device_status,
              dev.last_seen_at AS iot_last_seen_at,
+             latest_sr.water_level_cm AS iot_water_level_cm,
+             latest_sr.water_detected AS iot_water_detected,
+             latest_sr.recorded_at AS iot_reading_at,
              u.full_name AS author_name,
              ${userVoteSelect},
              ${distanceSelect},
@@ -189,6 +192,13 @@ router.get('/', authenticate, async (req, res, next) => {
       JOIN alert_categories c ON c.id = a.category_id
       LEFT JOIN departments d ON d.id = a.department_id
       LEFT JOIN iot_devices dev ON dev.id = a.iot_device_id
+      LEFT JOIN LATERAL (
+        SELECT sr.water_detected, sr.water_level_cm, sr.recorded_at
+        FROM sensor_readings sr
+        WHERE sr.iot_device_id = a.iot_device_id
+        ORDER BY sr.recorded_at DESC
+        LIMIT 1
+      ) latest_sr ON a.source_type = 'iot' AND a.iot_device_id IS NOT NULL
       LEFT JOIN users u ON u.id = a.created_by
       ${userVoteJoin}
       ${whereClause}
