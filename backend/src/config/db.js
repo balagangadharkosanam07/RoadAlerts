@@ -1,5 +1,9 @@
+import dns from 'node:dns';
 import pg from 'pg';
 import { env } from './env.js';
+
+// Prefer IPv4 when resolving database hosts on platforms without IPv6 routing (e.g., Render)
+dns.setDefaultResultOrder('ipv4first');
 
 const { Pool } = pg;
 

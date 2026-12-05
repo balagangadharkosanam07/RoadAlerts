@@ -32,5 +32,5 @@ Full-stack responsive civic road safety platform combining automated ESP32/EMQX 
 
 ## Deployment
 
-- **Backend (Render):** Blueprint provided in `render.yaml` (`rootDir: backend`, `startCommand: npm start`, health check `/api/v1/health`). Set `CLIENT_ORIGIN` to your deployed frontend URL along with Supabase and EMQX env vars.
+- **Backend (Render):** Blueprint provided in `render.yaml` (`rootDir: backend`, `startCommand: npm start`, health check `/api/v1/health`). Set `NODE_ENV=production`, `CLIENT_ORIGIN` to your deployed frontend URL, plus Supabase and EMQX env vars. For `DATABASE_URL` on Render (IPv4-only network), use Supabase's **Session Pooler** connection string (`Connect -> Session pooler`, port `5432`, host `*.pooler.supabase.com`) rather than the IPv6-only `db.<ref>.supabase.co` direct host.
 - **Frontend (Vercel):** SPA rewrite configured in `frontend/vercel.json`. Deploy with Root Directory set to `frontend` and `VITE_API_URL` pointing to `https://<your-backend-domain>/api/v1`.
