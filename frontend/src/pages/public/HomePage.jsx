@@ -47,7 +47,14 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero-inner hero-inner--single">
           <div>
-            <span className="pill" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.22)' }}>
+            <span
+              className="badge"
+              style={{
+                background: 'rgba(255,255,255,0.14)',
+                color: '#fff',
+                borderColor: 'rgba(255,255,255,0.22)'
+              }}
+            >
               <ShieldCheck size={14} aria-hidden="true" />
               Civic Road Safety &amp; Monitoring Platform
             </span>
@@ -61,17 +68,17 @@ export default function HomePage() {
 
             <div className="hero-cta-row">
               {isAuthenticated ? (
-                <Link to="/citizen" className="btn btn-primary btn-lg">
+                <Link to="/citizen" className="btn btn--primary btn--lg">
                   Open Dashboard <ArrowRight size={18} aria-hidden="true" />
                 </Link>
               ) : (
                 <>
-                  <Link to="/register" className="btn btn-primary btn-lg">
+                  <Link to="/register" className="btn btn--primary btn--lg">
                     Create Account <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                   <Link
                     to="/login"
-                    className="btn btn-lg"
+                    className="btn btn--lg"
                     style={{
                       background: 'rgba(255,255,255,0.12)',
                       color: '#fff',
@@ -116,7 +123,7 @@ export default function HomePage() {
 
           <div className="pillar-grid">
             <article className="pillar-item pillar-item--iot">
-              <span className="badge badge-iot">
+              <span className="badge badge--blue" style={{ alignSelf: 'flex-start' }}>
                 <Radio size={12} aria-hidden="true" /> IoT Sensor Alert
               </span>
               <h3>Automated Roadside Telemetry</h3>
@@ -127,7 +134,7 @@ export default function HomePage() {
             </article>
 
             <article className="pillar-item pillar-item--gov">
-              <span className="badge badge-gov">
+              <span className="badge badge--green" style={{ alignSelf: 'flex-start' }}>
                 <Building2 size={12} aria-hidden="true" /> Government Announcement
               </span>
               <h3>Official Department Advisories</h3>
@@ -138,7 +145,7 @@ export default function HomePage() {
             </article>
 
             <article className="pillar-item pillar-item--citizen">
-              <span className="badge badge-citizen">
+              <span className="badge badge--orange" style={{ alignSelf: 'flex-start' }}>
                 <Camera size={12} aria-hidden="true" /> Citizen Report
               </span>
               <h3>Community Hazard Reporting</h3>

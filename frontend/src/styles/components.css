@@ -264,70 +264,51 @@
 }
 
 .app-footer {
-  padding: 2.5rem 1rem 1.5rem;
-  border-block-start: 1px solid var(--color-border);
-  background: var(--color-surface);
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
+  padding: 1rem;
+  border-block-start: 1px solid #1e293b;
+  background: #0f172a;
+  font-size: 0.84rem;
+  color: #cbd5e1;
 }
 
 .footer-inner {
   max-inline-size: var(--content-max-width);
   margin-inline: auto;
   display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.site-footer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 1.5rem 2rem;
-}
-
-.site-footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.site-footer-title {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text);
-}
-
-.site-footer-list {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.site-footer-list a {
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-.site-footer-list a:hover {
-  color: var(--color-blue-600);
-  text-decoration: underline;
-}
-
-.site-footer-bottom {
-  display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem 1.5rem;
-  padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--color-border);
-  font-size: 0.8rem;
+}
+
+.footer-brand-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.footer-brand-line strong {
+  color: #ffffff;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 @media (min-width: 1024px) {
@@ -897,6 +878,12 @@
   min-block-size: 32px;
   padding-inline: 0.65rem;
   font-size: 0.8rem;
+}
+
+.btn--lg {
+  min-block-size: 44px;
+  padding-inline: 1.15rem;
+  font-size: 0.94rem;
 }
 
 .page-header {

@@ -100,7 +100,7 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
         </p>
 
         {!successMsg ? (
-          <form onSubmit={handleSubmit} className="stack">
+          <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.85rem' }}>
             <div className="role-selector" role="group" aria-label="Select registration account type">
               <button
                 type="button"
@@ -126,7 +126,13 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
               </button>
             </div>
 
-            {error && <div className="banner banner-error">{error}</div>}
+            {error && (
+              <div className="banner banner--danger" role="alert">
+                <div className="banner-body">
+                  <p className="banner-text">{error}</p>
+                </div>
+              </div>
+            )}
 
             <div className="form-section-label">Personal &amp; Location Details</div>
 
@@ -296,7 +302,7 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
               </span>
             </label>
 
-            <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
+            <button type="submit" className="btn btn--primary btn--lg" disabled={busy}>
               {busy
                 ? 'Creating Account...'
                 : accountType === 'citizen'
@@ -305,15 +311,15 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
             </button>
           </form>
         ) : (
-          <div className="banner banner-success stack">
-            <div>
-              <strong>Official Registration Received!</strong>
-            </div>
-            <p style={{ margin: 0 }}>{successMsg}</p>
-            <div>
-              <Link to="/login" className="btn btn-primary btn-sm">
-                Proceed to Login
-              </Link>
+          <div className="banner banner--success" role="status">
+            <div className="banner-body" style={{ display: 'grid', gap: '0.6rem' }}>
+              <strong className="banner-title">Official Registration Received!</strong>
+              <p className="banner-text">{successMsg}</p>
+              <div>
+                <Link to="/login" className="btn btn--primary btn--sm">
+                  Proceed to Login
+                </Link>
+              </div>
             </div>
           </div>
         )}
