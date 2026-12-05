@@ -95,10 +95,12 @@ export default function ManageAnnouncementsPage({ scope = 'mine', title = 'My An
                 <h2 className="alert-card-title">
                   <Link to={`/alerts/${a.id}`}>{a.title}</Link>
                 </h2>
-                <p className="alert-card-desc">{a.description}</p>
+                <div className="status-card-meta">
+                  {a.road_name}, {a.area}
+                </div>
                 <div className="alert-card-footer">
                   <Link to={`/alerts/${a.id}`} className="btn btn--sm">
-                    Details
+                    View Details
                   </Link>
                   {a.status === 'active' && (
                     <div style={{ display: 'flex', gap: '0.4rem' }}>

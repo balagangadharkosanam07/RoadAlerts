@@ -22,8 +22,8 @@ export default function CitizenDashboardPage() {
       .catch(() => {});
   }, []);
 
-  const pendingCount = myReports.filter((r) => r.status === 'pending_review').length;
   const activeCount = myReports.filter((r) => r.status === 'active').length;
+  const resolvedCount = myReports.filter((r) => r.status === 'resolved').length;
 
   return (
     <div>
@@ -44,8 +44,8 @@ export default function CitizenDashboardPage() {
 
       <section className="status-grid">
         <StatusCard label="My Total Reports" value={myReports.length} tone="orange" icon={MapPin} />
-        <StatusCard label="Pending Verification" value={pendingCount} tone="amber" icon={Clock} />
-        <StatusCard label="Verified Active" value={activeCount} tone="green" icon={CheckCircle2} />
+        <StatusCard label="Active Reports" value={activeCount} tone="blue" icon={Clock} />
+        <StatusCard label="Resolved Reports" value={resolvedCount} tone="green" icon={CheckCircle2} />
       </section>
 
       <div className="page-header">

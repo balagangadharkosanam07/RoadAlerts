@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FilePlus2 } from 'lucide-react';
+import AlertCard from '../../components/alerts/AlertCard';
 import { api, getApiErrorMessage } from '../../services/api';
-import { formatShortDateTime } from '../../utils/formatters';
-import { getAlertStatusBadge } from '../../utils/severity';
 
 export default function MyReportsPage() {
   const [reports, setReports] = useState([]);
@@ -24,7 +23,9 @@ export default function MyReportsPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">My Submitted Reports</h1>
-          <p className="page-description">Track verification, resolution, or feedback on your reports.</p>
+          <p className="page-description">
+            Click any report card to view full details, uploaded photo evidence, and status.
+          </p>
         </div>
         <Link to="/citizen/report/new" className="btn btn--orange">
           <FilePlus2 size={16} aria-hidden="true" />
@@ -51,35 +52,9 @@ export default function MyReportsPage() {
         </div>
       ) : (
         <div className="card-grid">
-          {reports.map((r) => {
-            const st = getAlertStatusBadge(r.status);
-            return (
-              <article key={r.id} className="card alert-card alert-card--citizen">
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <span className={`badge ${st.badgeClass}`}>{st.label}</span>
-                  <span className="muted" style={{ fontSize: '0.78rem' }}>
-                    {formatShortDateTime(r.created_at)}
-                  </span>
-                </div>
-                {r.images?.[0]?.public_url && (
-                  <img
-                    src={r.images[0].public_url}
-                    alt={`Report evidence for ${r.title}`}
-                    className="alert-card-img"
-                  />
-                )}
-                <h2 className="alert-card-title">
-                  <Link to={`/alerts/${r.id}`}>{r.title}</Link>
-                </h2>
-                <p className="alert-card-desc">{r.description}</p>
-                {r.rejection_reason && (
-                  <p className="field-hint" style={{ color: 'var(--color-red-700)' }}>
-                    Rejection reason: {r.rejection_reason}
-                  </p>
-                )}
-              </article>
-            );
-          })}
+          {reports.map((r) => (
+            <AlertCard key={r.id} alert={r} />
+          ))}
         </div>
       )}
     </div>

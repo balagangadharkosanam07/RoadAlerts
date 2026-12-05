@@ -7,7 +7,7 @@ import { formatShortDateTime } from '../../utils/formatters';
 import { getAlertStatusBadge } from '../../utils/severity';
 
 export default function CitizenReportsQueuePage() {
-  const [statusFilter, setStatusFilter] = useState('pending_review');
+  const [statusFilter, setStatusFilter] = useState('active');
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -74,8 +74,8 @@ export default function CitizenReportsQueuePage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
-          <option value="pending_review">Pending Review</option>
-          <option value="active">Verified &amp; Active</option>
+          <option value="active">Active Citizen Reports</option>
+          <option value="resolved">Resolved</option>
           <option value="rejected">Rejected</option>
           <option value="all">All Citizen Reports</option>
         </select>
@@ -107,35 +107,29 @@ export default function CitizenReportsQueuePage() {
                     {formatShortDateTime(r.created_at)}
                   </span>
                 </div>
-                {r.images?.[0]?.public_url && (
-                  <img
-                    src={r.images[0].public_url}
-                    alt={`Citizen evidence for ${r.title}`}
-                    className="alert-card-img"
-                  />
-                )}
                 <h2 className="alert-card-title">
                   <Link to={`/alerts/${r.id}`}>{r.title}</Link>
                 </h2>
-                <p className="alert-card-desc">{r.description}</p>
                 <div className="status-card-meta">
                   {r.road_name}, {r.area} · By {r.author_name || 'Citizen'}
                 </div>
 
                 <div className="alert-card-footer">
                   <Link to={`/alerts/${r.id}`} className="btn btn--sm">
-                    Inspect
+                    View Full Report
                   </Link>
-                  {['pending_review', 'unverified'].includes(r.status) && (
+                  {['pending_review', 'unverified', 'active'].includes(r.status) && (
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
-                      <button
-                        type="button"
-                        className="btn btn--sm btn--green"
-                        onClick={() => handleVerify(r)}
-                      >
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        Verify
-                      </button>
+                      {['pending_review', 'unverified'].includes(r.status) && (
+                        <button
+                          type="button"
+                          className="btn btn--sm btn--green"
+                          onClick={() => handleVerify(r)}
+                        >
+                          <CheckCircle2 size={14} aria-hidden="true" />
+                          Verify
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn btn--sm btn--danger"

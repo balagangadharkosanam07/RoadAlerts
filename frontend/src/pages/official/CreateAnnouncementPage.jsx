@@ -23,7 +23,7 @@ export default function CreateAnnouncementPage() {
     enableExpiry: false,
     expiresLocal: ''
   });
-  const [coords, setCoords] = useState({ latitude: 16.5062, longitude: 80.648 });
+  const [coords, setCoords] = useState({ latitude: '', longitude: '' });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [error, setError] = useState('');
@@ -53,6 +53,10 @@ export default function CreateAnnouncementPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (coords.latitude === '' || coords.longitude === '') {
+      setError('Please click on the map to select the affected road coordinates.');
+      return;
+    }
     if (!imageFile) {
       setError('Mandatory image evidence is required for official announcements.');
       return;
@@ -250,9 +254,32 @@ export default function CreateAnnouncementPage() {
         </div>
 
         <div style={{ marginBlockStart: '1rem' }}>
-          <label style={{ fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '0.4rem' }}>
-            Pin Affected Road Location ({coords.latitude}, {coords.longitude})
-          </label>
+          <div className="form-grid" style={{ marginBlockEnd: '0.85rem' }}>
+            <div className="field">
+              <label htmlFor="ann-lat">Latitude (Filled automatically from map)</label>
+              <input
+                id="ann-lat"
+                className="input mono"
+                type="text"
+                value={coords.latitude}
+                placeholder="Click on map to fill"
+                readOnly
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="ann-lng">Longitude (Filled automatically from map)</label>
+              <input
+                id="ann-lng"
+                className="input mono"
+                type="text"
+                value={coords.longitude}
+                placeholder="Click on map to fill"
+                readOnly
+                required
+              />
+            </div>
+          </div>
           <MapView mode="picker" selectedCoords={coords} onSelectCoords={setCoords} />
         </div>
 

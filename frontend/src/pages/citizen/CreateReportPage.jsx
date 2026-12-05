@@ -18,7 +18,7 @@ export default function CreateReportPage() {
     exact_location: '',
     severity: 'medium'
   });
-  const [coords, setCoords] = useState({ latitude: 16.5062, longitude: 80.648 });
+  const [coords, setCoords] = useState({ latitude: '', longitude: '' });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [duplicates, setDuplicates] = useState([]);
@@ -64,6 +64,10 @@ export default function CreateReportPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (coords.latitude === '' || coords.longitude === '') {
+      setError('Please click on the map to select the exact road location coordinates.');
+      return;
+    }
     if (!imageFile) {
       setError('Mandatory image evidence (JPG, PNG, or WebP) is required.');
       return;
@@ -95,8 +99,8 @@ export default function CreateReportPage() {
         <div>
           <h1 className="page-title">Report a Road Problem</h1>
           <p className="page-description">
-            Citizen submissions require photo evidence and start as Unverified / Pending Review
-            until confirmed by an authorized official.
+            Submit photo evidence and select the exact location on the map. Your report publishes
+            immediately to the active Road Alerts feed.
           </p>
         </div>
       </div>
@@ -260,17 +264,39 @@ export default function CreateReportPage() {
         </div>
 
         <div style={{ marginBlockStart: '1rem' }}>
-          <label style={{ fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '0.4rem' }}>
-            Pin Exact Road Location (Latitude: <span className="mono">{coords.latitude}</span>, Longitude:{' '}
-            <span className="mono">{coords.longitude}</span>)
-          </label>
+          <div className="form-grid" style={{ marginBlockEnd: '0.85rem' }}>
+            <div className="field">
+              <label htmlFor="rep-lat">Latitude (Filled automatically from map)</label>
+              <input
+                id="rep-lat"
+                className="input mono"
+                type="text"
+                value={coords.latitude}
+                placeholder="Click on map to fill"
+                readOnly
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="rep-lng">Longitude (Filled automatically from map)</label>
+              <input
+                id="rep-lng"
+                className="input mono"
+                type="text"
+                value={coords.longitude}
+                placeholder="Click on map to fill"
+                readOnly
+                required
+              />
+            </div>
+          </div>
           <MapView mode="picker" selectedCoords={coords} onSelectCoords={setCoords} />
         </div>
 
         <div className="form-actions">
           <button type="submit" className="btn btn--orange" disabled={busy}>
             <UploadCloud size={16} aria-hidden="true" />
-            {busy ? 'Submitting Report…' : 'Submit Report for Verification'}
+            {busy ? 'Publishing Report…' : 'Publish Road Report'}
           </button>
         </div>
       </form>

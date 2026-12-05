@@ -24,6 +24,7 @@ import PublicAlertsPage from './pages/public/PublicAlertsPage';
 import RegisterPage from './pages/public/RegisterPage';
 import NotificationsPage from './pages/shared/NotificationsPage';
 import ProfileSettingsPage from './pages/shared/ProfileSettingsPage';
+import GuestOnlyRoute from './routes/GuestOnlyRoute';
 import ProtectedRoute from './routes/ProtectedRoute';
 
 export default function App() {
@@ -31,28 +32,30 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Website Routes (website info & auth only — no alerts data without login) */}
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path="/register" element={<RegisterPage defaultType="citizen" />} />
-            <Route
-              path="/register/citizen"
-              element={<RegisterPage defaultType="citizen" />}
-            />
-            <Route
-              path="/register/official"
-              element={<RegisterPage defaultType="official" />}
-            />
-            <Route
-              path="/forgot-password"
-              element={<ForgotResetPasswordPage mode="forgot" />}
-            />
-            <Route
-              path="/reset-password"
-              element={<ForgotResetPasswordPage mode="reset" />}
-            />
+          {/* Public Website Routes (only accessible when logged out — must logout to return Home) */}
+          <Route element={<GuestOnlyRoute />}>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/register" element={<RegisterPage defaultType="citizen" />} />
+              <Route
+                path="/register/citizen"
+                element={<RegisterPage defaultType="citizen" />}
+              />
+              <Route
+                path="/register/official"
+                element={<RegisterPage defaultType="official" />}
+              />
+              <Route
+                path="/forgot-password"
+                element={<ForgotResetPasswordPage mode="forgot" />}
+              />
+              <Route
+                path="/reset-password"
+                element={<ForgotResetPasswordPage mode="reset" />}
+              />
+            </Route>
           </Route>
 
           {/* Protected Alerts Feed & Details (requires login as Citizen, Official, or Admin) */}

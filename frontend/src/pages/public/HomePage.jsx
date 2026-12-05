@@ -21,23 +21,18 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     step: '2',
-    title: 'Review and Verify Information',
-    desc: 'Authorized government officials review citizen submissions and link duplicate nearby reports before public activation.'
+    title: 'Publish & Categorize Alerts',
+    desc: 'Citizen reports, Government advisories, and IoT alerts publish directly into the Road Alerts feed with clear category badges.'
   },
   {
     step: '3',
-    title: 'Publish the Alert',
-    desc: 'Verified IoT, Government, and Citizen alerts are published into the centralized Road Alerts feed with clear category badges.'
-  },
-  {
-    step: '4',
     title: 'Notify Commuters',
     desc: 'Registered users receive role-targeted notifications and can inspect exact road locations and severity levels.'
   },
   {
-    step: '5',
-    title: 'Monitor Until Resolution',
-    desc: 'Officials and IoT recovery logic track each incident until the road is cleared and marked resolved.'
+    step: '4',
+    title: 'Moderate & Resolve',
+    desc: 'Authorized officials manage ongoing advisories, mark cleared roads as resolved, and link duplicate reports.'
   }
 ];
 

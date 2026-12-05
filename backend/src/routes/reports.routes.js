@@ -10,7 +10,7 @@ import { deleteStoredImage, uploadAlertImage } from '../services/storageService.
 
 const router = express.Router();
 
-// Citizen submits an image-backed report (starts as 'pending_review')
+// Citizen submits an image-backed report (publishes immediately as 'active')
 router.post(
   '/',
   authenticate,
@@ -78,7 +78,7 @@ router.post(
            ) VALUES (
              'citizen', $1, $2, $3, $4,
              $5, $6, $7, $8, $9,
-             $10, $11, $12, 'pending_review'
+             $10, $11, $12, 'active'
            ) RETURNING *`,
           [
             title.trim(),
@@ -115,11 +115,22 @@ router.post(
           {
             actorId: req.user.id,
             actorRole: req.user.role,
-            action: 'CITIZEN_REPORT_SUBMITTED',
+            action: 'CITIZEN_REPORT_PUBLISHED',
             targetType: 'alert',
             targetId: alert.id,
-            newStatus: 'pending_review',
+            newStatus: 'active',
             metadata: { duplicateCandidateCount: duplicates.length }
+          },
+          client
+        );
+
+        await notifyRole(
+          'citizen',
+          {
+            title: `New Citizen Road Report: ${alert.title}`,
+            message: `${alert.road_name}, ${alert.area} — reported by a commuter.`,
+            type: 'citizen_report_published',
+            relatedAlertId: alert.id
           },
           client
         );
@@ -127,9 +138,9 @@ router.post(
         await notifyRole(
           'official',
           {
-            title: 'New Citizen Report Awaiting Review',
-            message: `${alert.title} at ${alert.road_name}, ${alert.area} requires verification.`,
-            type: 'citizen_report_review',
+            title: 'New Citizen Road Alert Published',
+            message: `${alert.title} at ${alert.road_name}, ${alert.area}.`,
+            type: 'citizen_report_published',
             relatedAlertId: alert.id
           },
           client
@@ -138,9 +149,9 @@ router.post(
         await notifyRole(
           'admin',
           {
-            title: 'New Citizen Report Submitted',
+            title: 'New Citizen Road Alert Published',
             message: `${alert.title} (${alert.area}) submitted by ${req.user.full_name}.`,
-            type: 'citizen_report_review',
+            type: 'citizen_report_published',
             relatedAlertId: alert.id
           },
           client

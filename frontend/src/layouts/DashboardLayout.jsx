@@ -120,6 +120,13 @@ export default function DashboardLayout() {
     };
   }, [user?.id, location.pathname]);
 
+  const dashboardHome =
+    user?.role === 'admin'
+      ? '/admin'
+      : user?.role === 'official'
+        ? '/official'
+        : '/citizen';
+
   const handleLogout = async () => {
     await logout();
     navigate('/');
@@ -133,7 +140,7 @@ export default function DashboardLayout() {
 
       <aside className="desktop-sidebar" aria-label="Dashboard navigation">
         <div className="sidebar-header">
-          <Link to="/" className="brand-lockup">
+          <Link to={dashboardHome} className="brand-lockup">
             <span className="brand-icon" aria-hidden="true">
               <ShieldAlert size={20} />
             </span>
