@@ -1,13 +1,11 @@
 import { useRef } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, ShieldAlert, X } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Menu, TriangleAlert, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function PublicLayout() {
   const { user, isAuthenticated } = useAuth();
-  const { pathname } = useLocation();
   const drawerRef = useRef(null);
-  const showFooter = pathname === '/';
 
   const dashboardHome =
     user?.role === 'admin'
@@ -29,7 +27,7 @@ export default function PublicLayout() {
         <div className="public-header-inner">
           <Link to="/" className="brand-lockup">
             <span className="brand-icon" aria-hidden="true">
-              <ShieldAlert size={20} />
+              <TriangleAlert size={22} strokeWidth={2.25} />
             </span>
             <span className="brand-text">
               <span className="brand-name">Road Alerts</span>
@@ -116,23 +114,21 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {showFooter && (
-        <footer className="app-footer">
-          <div className="footer-inner">
-            <div className="footer-brand-line">
-              <strong>Road Alerts</strong>
-              <span>Smart Road Monitoring &middot; Vijayawada &amp; VVIT University, Nambur</span>
-            </div>
-
-            <nav className="footer-links" aria-label="Footer navigation">
-              <Link to="/login">Login</Link>
-              <Link to="/register">Register</Link>
-              <Link to="/admin/login">Admin Portal</Link>
-              <span style={{ color: '#94a3b8' }}>&copy; {new Date().getFullYear()} Road Alerts</span>
-            </nav>
+      <footer className="app-footer">
+        <div className="footer-inner">
+          <div className="footer-brand-line">
+            <strong>Road Alerts</strong>
+            <span>Smart Road Monitoring &middot; Vijayawada &amp; VVIT University, Nambur</span>
           </div>
-        </footer>
-      )}
+
+          <nav className="footer-links" aria-label="Footer navigation">
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+            <Link to="/admin/login">Admin Portal</Link>
+            <span style={{ color: '#94a3b8' }}>&copy; {new Date().getFullYear()} Road Alerts</span>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

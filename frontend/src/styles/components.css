@@ -54,8 +54,14 @@
 .public-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
   flex-shrink: 0;
+}
+
+.public-actions .btn--sm {
+  min-block-size: 38px;
+  padding-inline: 0.95rem;
+  font-size: 0.88rem;
 }
 
 @media (min-width: 960px) {
@@ -264,10 +270,10 @@
 }
 
 .app-footer {
-  padding: 1rem;
+  padding: 1.45rem 1rem;
   border-block-start: 1px solid #1e293b;
   background: #0f172a;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   color: #cbd5e1;
 }
 
@@ -278,19 +284,19 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem 1.5rem;
+  gap: 0.9rem 1.75rem;
 }
 
 .footer-brand-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.75rem;
+  gap: 0.45rem 0.85rem;
 }
 
 .footer-brand-line strong {
   color: #ffffff;
-  font-size: 0.92rem;
+  font-size: 1rem;
 }
 
 .footer-links {
@@ -374,11 +380,11 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  inline-size: 36px;
-  block-size: 36px;
+  inline-size: 42px;
+  block-size: 42px;
   border-radius: var(--radius-md);
-  background: var(--color-blue-600);
-  color: #ffffff;
+  background: #f59e0b;
+  color: #0f172a;
 }
 
 .brand-text {
@@ -388,13 +394,13 @@
 }
 
 .brand-name {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .brand-tag {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--color-text-muted);
   white-space: nowrap;
 }

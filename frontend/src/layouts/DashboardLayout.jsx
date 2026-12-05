@@ -15,7 +15,7 @@ import {
   Megaphone,
   Menu,
   Plus,
-  ShieldAlert,
+  TriangleAlert,
   User,
   UserCheck,
   Users,
@@ -135,7 +135,7 @@ export default function DashboardLayout() {
         <div className="sidebar-header">
           <Link to={dashboardHome} className="brand-lockup">
             <span className="brand-icon" aria-hidden="true">
-              <ShieldAlert size={20} />
+              <TriangleAlert size={22} strokeWidth={2.25} />
             </span>
             <span className="brand-text">
               <span className="brand-name">Road Alerts</span>
