@@ -104,6 +104,16 @@ export default function AdminApprovalsPage() {
                   <dt>Email</dt>
                   <dd>{r.email}</dd>
                 </div>
+                {r.phone && (
+                  <div className="meta-row">
+                    <dt>Phone</dt>
+                    <dd className="mono">{r.phone}</dd>
+                  </div>
+                )}
+                <div className="meta-row">
+                  <dt>Location</dt>
+                  <dd>{r.area ? `${r.area}, ${r.city || 'Vijayawada'}` : r.city || 'Vijayawada'}</dd>
+                </div>
                 <div className="meta-row">
                   <dt>Department</dt>
                   <dd>{r.department_name}</dd>

@@ -4,6 +4,7 @@ import { formatShortDateTime } from '../../utils/formatters';
 
 export default function AdminUsersPage({ roleFilter = 'citizen', title = 'Citizen Management' }) {
   const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -11,14 +12,16 @@ export default function AdminUsersPage({ roleFilter = 'citizen', title = 'Citize
     setLoading(true);
     setError('');
     try {
-      const res = await api.get('/admin/users', { params: { role: roleFilter } });
+      const params = { role: roleFilter };
+      if (search.trim()) params.search = search.trim();
+      const res = await api.get('/admin/users', { params });
       setUsers(res.data.users || []);
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [roleFilter]);
+  }, [roleFilter, search]);
 
   useEffect(() => {
     document.title = `${title} | Road Alerts Admin`;
@@ -39,8 +42,18 @@ export default function AdminUsersPage({ roleFilter = 'citizen', title = 'Citize
       <div className="page-header">
         <div>
           <h1 className="page-title">{title}</h1>
-          <p className="page-description">Activate or deactivate accounts and verify status.</p>
+          <p className="page-description">Activate or deactivate accounts and review location or department details.</p>
         </div>
+
+        <input
+          type="search"
+          className="input"
+          style={{ maxInlineSize: '280px' }}
+          aria-label={`Search ${title}`}
+          placeholder="Search name, email, area…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
       {error && (
@@ -65,9 +78,11 @@ export default function AdminUsersPage({ roleFilter = 'citizen', title = 'Citize
               <thead>
                 <tr>
                   <th scope="col">Name</th>
-                  <th scope="col">Email</th>
-                  {roleFilter === 'official' && <th scope="col">Department</th>}
-                  <th scope="col">Approval</th>
+                  <th scope="col">Email &amp; Phone</th>
+                  <th scope="col">Location</th>
+                  {roleFilter === 'official' && <th scope="col">Department &amp; Role</th>}
+                  {roleFilter === 'official' && <th scope="col">Badge ID</th>}
+                  {roleFilter === 'official' && <th scope="col">Approval</th>}
                   <th scope="col">Account Status</th>
                   <th scope="col">Joined</th>
                   <th scope="col">Action</th>
@@ -77,23 +92,47 @@ export default function AdminUsersPage({ roleFilter = 'citizen', title = 'Citize
                 {users.map((u) => (
                   <tr key={u.id}>
                     <th scope="row">{u.full_name}</th>
-                    <td data-label="Email">{u.email}</td>
-                    {roleFilter === 'official' && (
-                      <td data-label="Department">{u.department_name || '—'}</td>
-                    )}
-                    <td data-label="Approval">
-                      <span
-                        className={`badge ${
-                          u.approval_status === 'approved'
-                            ? 'badge--green'
-                            : u.approval_status === 'pending'
-                              ? 'badge--amber'
-                              : 'badge--red'
-                        }`}
-                      >
-                        {u.approval_status}
-                      </span>
+                    <td data-label="Email & Phone">
+                      <div>{u.email}</div>
+                      {u.phone && (
+                        <div className="muted mono" style={{ fontSize: '0.78rem' }}>
+                          {u.phone}
+                        </div>
+                      )}
                     </td>
+                    <td data-label="Location">
+                      {u.area ? `${u.area}, ${u.city || 'Vijayawada'}` : u.city || '—'}
+                    </td>
+                    {roleFilter === 'official' && (
+                      <td data-label="Department & Role">
+                        <div>{u.department_name || '—'}</div>
+                        {u.official_role && (
+                          <div className="muted" style={{ fontSize: '0.78rem' }}>
+                            {u.official_role}
+                          </div>
+                        )}
+                      </td>
+                    )}
+                    {roleFilter === 'official' && (
+                      <td data-label="Badge ID" className="mono">
+                        {u.employee_badge_id || '—'}
+                      </td>
+                    )}
+                    {roleFilter === 'official' && (
+                      <td data-label="Approval">
+                        <span
+                          className={`badge ${
+                            u.approval_status === 'approved'
+                              ? 'badge--green'
+                              : u.approval_status === 'pending'
+                                ? 'badge--amber'
+                                : 'badge--red'
+                          }`}
+                        >
+                          {u.approval_status}
+                        </span>
+                      </td>
+                    )}
                     <td data-label="Account Status">
                       <span className={`badge ${u.is_active ? 'badge--blue' : 'badge--neutral'}`}>
                         {u.is_active ? 'Active' : 'Deactivated'}

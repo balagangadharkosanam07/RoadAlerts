@@ -8,6 +8,8 @@ export default function ProfileSettingsPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [phone, setPhone] = useState(user?.phone || '');
+  const [city, setCity] = useState(user?.city || 'Vijayawada');
+  const [area, setArea] = useState(user?.area || '');
   const [inAppAlerts, setInAppAlerts] = useState(settings?.in_app_alerts ?? true);
   const [nearbyRadiusKm, setNearbyRadiusKm] = useState(settings?.nearby_radius_km ?? 10);
   const [saved, setSaved] = useState('');
@@ -21,6 +23,8 @@ export default function ProfileSettingsPage() {
   useEffect(() => {
     setFullName(user?.full_name || '');
     setPhone(user?.phone || '');
+    setCity(user?.city || 'Vijayawada');
+    setArea(user?.area || '');
     setInAppAlerts(settings?.in_app_alerts ?? true);
     setNearbyRadiusKm(settings?.nearby_radius_km ?? 10);
   }, [user, settings]);
@@ -28,6 +32,8 @@ export default function ProfileSettingsPage() {
   const handleCancel = () => {
     setFullName(user?.full_name || '');
     setPhone(user?.phone || '');
+    setCity(user?.city || 'Vijayawada');
+    setArea(user?.area || '');
     setInAppAlerts(settings?.in_app_alerts ?? true);
     setNearbyRadiusKm(settings?.nearby_radius_km ?? 10);
     setError('');
@@ -43,6 +49,8 @@ export default function ProfileSettingsPage() {
       await api.patch('/auth/me', {
         full_name: fullName,
         phone,
+        city,
+        area,
         in_app_alerts: inAppAlerts,
         nearby_radius_km: Number(nearbyRadiusKm)
       });
@@ -92,6 +100,14 @@ export default function ProfileSettingsPage() {
               <dd>{user?.phone || 'Not provided'}</dd>
             </div>
             <div className="meta-row">
+              <dt>City</dt>
+              <dd>{user?.city || 'Vijayawada'}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>Area / Locality</dt>
+              <dd>{user?.area || 'Not provided'}</dd>
+            </div>
+            <div className="meta-row">
               <dt>Account Role</dt>
               <dd style={{ textTransform: 'capitalize' }}>{user?.role || '—'}</dd>
             </div>
@@ -99,6 +115,18 @@ export default function ProfileSettingsPage() {
               <div className="meta-row">
                 <dt>Department</dt>
                 <dd>{user.department_name}</dd>
+              </div>
+            )}
+            {user?.official_role && (
+              <div className="meta-row">
+                <dt>Official Role / Designation</dt>
+                <dd>{user.official_role}</dd>
+              </div>
+            )}
+            {user?.employee_badge_id && (
+              <div className="meta-row">
+                <dt>Employee / Badge ID</dt>
+                <dd className="mono">{user.employee_badge_id}</dd>
               </div>
             )}
             <div className="meta-row">
@@ -164,6 +192,29 @@ export default function ProfileSettingsPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="prof-city">City</label>
+              <input
+                id="prof-city"
+                className="input"
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="prof-area">Area / Locality</label>
+              <input
+                id="prof-area"
+                className="input"
+                type="text"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
               />
             </div>
 

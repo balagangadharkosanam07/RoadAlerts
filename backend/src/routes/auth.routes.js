@@ -53,9 +53,13 @@ function sanitizeUser(row) {
     email: row.email,
     full_name: row.full_name,
     phone: row.phone,
+    city: row.city || 'Vijayawada',
+    area: row.area || null,
     role: row.role,
     department_id: row.department_id,
     department_name: row.department_name || null,
+    official_role: row.official_role || null,
+    employee_badge_id: row.employee_badge_id || null,
     is_active: row.is_active,
     approval_status: row.approval_status,
     created_at: row.created_at
@@ -65,10 +69,10 @@ function sanitizeUser(row) {
 // Citizen Registration
 router.post('/register/citizen', async (req, res, next) => {
   try {
-    const { email, password, full_name, phone } = req.body;
-    if (!email?.trim() || !password || password.length < 8 || !full_name?.trim()) {
+    const { email, password, full_name, phone, city = 'Vijayawada', area } = req.body;
+    if (!email?.trim() || !password || password.length < 8 || !full_name?.trim() || !area?.trim()) {
       return res.status(400).json({
-        error: 'Full name, valid email, and password (minimum 8 characters) are required.'
+        error: 'Full name, email, area/locality, and password (minimum 8 characters) are required.'
       });
     }
 
@@ -84,10 +88,17 @@ router.post('/register/citizen', async (req, res, next) => {
 
     const user = await withTransaction(async (client) => {
       const { rows } = await client.query(
-        `INSERT INTO users (email, password_hash, full_name, phone, role, approval_status)
-         VALUES ($1, $2, $3, $4, 'citizen', 'approved')
+        `INSERT INTO users (email, password_hash, full_name, phone, city, area, role, approval_status)
+         VALUES ($1, $2, $3, $4, $5, $6, 'citizen', 'approved')
          RETURNING *`,
-        [normalizedEmail, passwordHash, full_name.trim(), phone?.trim() || null]
+        [
+          normalizedEmail,
+          passwordHash,
+          full_name.trim(),
+          phone?.trim() || null,
+          city?.trim() || 'Vijayawada',
+          area.trim()
+        ]
       );
       const created = rows[0];
       await client.query(`INSERT INTO user_settings (user_id) VALUES ($1)`, [created.id]);
@@ -120,6 +131,8 @@ router.post('/register/official', async (req, res, next) => {
       password,
       full_name,
       phone,
+      city = 'Vijayawada',
+      area,
       department_id,
       employee_badge_id,
       official_role
@@ -130,13 +143,14 @@ router.post('/register/official', async (req, res, next) => {
       !password ||
       password.length < 8 ||
       !full_name?.trim() ||
+      !area?.trim() ||
       !department_id ||
       !employee_badge_id?.trim() ||
       !official_role?.trim()
     ) {
       return res.status(400).json({
         error:
-          'Full name, email, password (8+ chars), department, official role, and employee/badge ID are required.'
+          'Full name, email, area/locality, password (8+ chars), department, official role, and employee/badge ID are required.'
       });
     }
 
@@ -160,10 +174,23 @@ router.post('/register/official', async (req, res, next) => {
 
     const user = await withTransaction(async (client) => {
       const { rows } = await client.query(
-        `INSERT INTO users (email, password_hash, full_name, phone, role, department_id, approval_status)
-         VALUES ($1, $2, $3, $4, 'official', $5, 'pending')
+        `INSERT INTO users (
+           email, password_hash, full_name, phone, city, area,
+           role, department_id, official_role, employee_badge_id, approval_status
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, 'official', $7, $8, $9, 'pending')
          RETURNING *`,
-        [normalizedEmail, passwordHash, full_name.trim(), phone?.trim() || null, department_id]
+        [
+          normalizedEmail,
+          passwordHash,
+          full_name.trim(),
+          phone?.trim() || null,
+          city?.trim() || 'Vijayawada',
+          area.trim(),
+          department_id,
+          official_role.trim(),
+          employee_badge_id.trim()
+        ]
       );
       const created = rows[0];
 
@@ -303,7 +330,8 @@ router.post('/refresh', async (req, res, next) => {
 
     const tokenHash = hashToken(rawRefresh);
     const { rows } = await query(
-      `SELECT rt.*, u.id AS uid, u.email, u.full_name, u.phone, u.role, u.department_id,
+      `SELECT rt.*, u.id AS uid, u.email, u.full_name, u.phone, u.city, u.area,
+              u.role, u.department_id, u.official_role, u.employee_badge_id,
               u.is_active, u.approval_status, u.created_at, d.name AS department_name
        FROM refresh_tokens rt
        JOIN users u ON u.id = rt.user_id
@@ -327,9 +355,13 @@ router.post('/refresh', async (req, res, next) => {
       email: record.email,
       full_name: record.full_name,
       phone: record.phone,
+      city: record.city,
+      area: record.area,
       role: record.role,
       department_id: record.department_id,
       department_name: record.department_name,
+      official_role: record.official_role,
+      employee_badge_id: record.employee_badge_id,
       is_active: record.is_active,
       approval_status: record.approval_status,
       created_at: record.created_at
@@ -451,12 +483,24 @@ router.get('/me', authenticate, async (req, res, next) => {
 
 router.patch('/me', authenticate, async (req, res, next) => {
   try {
-    const { full_name, phone, in_app_alerts, nearby_radius_km } = req.body;
+    const { full_name, phone, city, area, in_app_alerts, nearby_radius_km } = req.body;
     await withTransaction(async (client) => {
       if (full_name?.trim()) {
         await client.query(
-          'UPDATE users SET full_name = $1, phone = $2, updated_at = NOW() WHERE id = $3',
-          [full_name.trim(), phone?.trim() || null, req.user.id]
+          `UPDATE users
+           SET full_name = $1,
+               phone = $2,
+               city = COALESCE($3, city),
+               area = COALESCE($4, area),
+               updated_at = NOW()
+           WHERE id = $5`,
+          [
+            full_name.trim(),
+            phone?.trim() || null,
+            city?.trim() || null,
+            area?.trim() || null,
+            req.user.id
+          ]
         );
       }
       if (in_app_alerts !== undefined || nearby_radius_km !== undefined) {
@@ -477,7 +521,8 @@ router.patch('/me', authenticate, async (req, res, next) => {
     });
 
     const { rows } = await query(
-      `SELECT u.id, u.email, u.full_name, u.phone, u.role, u.department_id,
+      `SELECT u.id, u.email, u.full_name, u.phone, u.city, u.area, u.role,
+              u.department_id, u.official_role, u.employee_badge_id,
               u.is_active, u.approval_status, d.name AS department_name
        FROM users u LEFT JOIN departments d ON d.id = u.department_id
        WHERE u.id = $1`,

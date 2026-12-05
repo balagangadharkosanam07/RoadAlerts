@@ -33,15 +33,26 @@ router.get('/stats', async (_req, res, next) => {
 // List Users (Citizens / Officials)
 router.get('/users', async (req, res, next) => {
   try {
-    const { role } = req.query;
+    const { role, search } = req.query;
+    const searchPattern = search?.trim() ? `%${search.trim()}%` : null;
     const { rows } = await query(
-      `SELECT u.id, u.email, u.full_name, u.phone, u.role, u.department_id,
-              d.name AS department_name, u.is_active, u.approval_status, u.created_at
+      `SELECT u.id, u.email, u.full_name, u.phone, u.city, u.area,
+              u.role, u.department_id, d.name AS department_name,
+              u.official_role, u.employee_badge_id,
+              u.is_active, u.approval_status, u.created_at
        FROM users u
        LEFT JOIN departments d ON d.id = u.department_id
        WHERE ($1::text IS NULL OR u.role = $1)
+         AND (
+           $2::text IS NULL OR
+           u.full_name ILIKE $2 OR
+           u.email ILIKE $2 OR
+           COALESCE(u.area, '') ILIKE $2 OR
+           COALESCE(u.official_role, '') ILIKE $2 OR
+           COALESCE(d.name, '') ILIKE $2
+         )
        ORDER BY u.created_at DESC`,
-      [role || null]
+      [role || null, searchPattern]
     );
     return res.json({ users: rows });
   } catch (err) {
@@ -90,7 +101,7 @@ router.get('/official-requests', async (req, res, next) => {
   try {
     const { status = 'pending' } = req.query;
     const { rows } = await query(
-      `SELECT r.*, u.email, u.full_name, u.phone, d.name AS department_name
+      `SELECT r.*, u.email, u.full_name, u.phone, u.city, u.area, d.name AS department_name
        FROM official_registration_requests r
        JOIN users u ON u.id = r.user_id
        JOIN departments d ON d.id = r.department_id

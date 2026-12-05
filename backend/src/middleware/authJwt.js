@@ -4,7 +4,8 @@ import { query } from '../config/db.js';
 
 async function loadActiveUser(userId) {
   const { rows } = await query(
-    `SELECT u.id, u.email, u.full_name, u.phone, u.role, u.department_id,
+    `SELECT u.id, u.email, u.full_name, u.phone, u.city, u.area, u.role,
+            u.department_id, u.official_role, u.employee_badge_id,
             u.is_active, u.approval_status, d.name AS department_name
      FROM users u
      LEFT JOIN departments d ON d.id = u.department_id

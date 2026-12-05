@@ -270,8 +270,8 @@ export default function DashboardLayout() {
               <span className="topbar-brand-mobile">{user?.full_name || 'Road Alerts'}</span>
               <span className="topbar-subtitle">
                 {user?.department_name
-                  ? `${user.department_name} · Official`
-                  : `${user?.role?.toUpperCase()} · ${user?.email}`}
+                  ? `${user.official_role ? `${user.official_role} · ` : ''}${user.department_name}`
+                  : `${user?.role?.toUpperCase()} · ${user?.area ? `${user.area}, ` : ''}${user?.email}`}
               </span>
             </div>
           </div>
