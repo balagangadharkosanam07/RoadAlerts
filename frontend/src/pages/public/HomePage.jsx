@@ -72,7 +72,7 @@ export default function HomePage() {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link
-                to={isAuthenticated ? '/citizen/report/new' : '/register/citizen'}
+                to={isAuthenticated ? '/citizen/report/new' : '/register'}
                 className="btn btn--orange"
               >
                 Report a Road Issue
@@ -93,8 +93,8 @@ export default function HomePage() {
               <Link to="/login" className="btn btn--primary">
                 Login
               </Link>
-              <Link to="/register/citizen" className="btn">
-                Create Citizen Account
+              <Link to="/register" className="btn">
+                Register
               </Link>
             </div>
           </div>
@@ -255,11 +255,8 @@ export default function HomePage() {
               </span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <Link to="/register/citizen" className="btn btn--primary btn--sm">
-                Citizen Register
-              </Link>
-              <Link to="/register/official" className="btn btn--sm">
-                Official Register
+              <Link to="/register" className="btn btn--primary btn--sm">
+                Register
               </Link>
               <Link to="/login" className="btn btn--sm">
                 Login

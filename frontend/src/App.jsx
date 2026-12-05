@@ -21,8 +21,7 @@ import ForgotResetPasswordPage from './pages/public/ForgotResetPasswordPage';
 import HomePage from './pages/public/HomePage';
 import LoginPage from './pages/public/LoginPage';
 import PublicAlertsPage from './pages/public/PublicAlertsPage';
-import RegisterCitizenPage from './pages/public/RegisterCitizenPage';
-import RegisterOfficialPage from './pages/public/RegisterOfficialPage';
+import RegisterPage from './pages/public/RegisterPage';
 import NotificationsPage from './pages/shared/NotificationsPage';
 import ProfileSettingsPage from './pages/shared/ProfileSettingsPage';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -37,8 +36,15 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path="/register/citizen" element={<RegisterCitizenPage />} />
-            <Route path="/register/official" element={<RegisterOfficialPage />} />
+            <Route path="/register" element={<RegisterPage defaultType="citizen" />} />
+            <Route
+              path="/register/citizen"
+              element={<RegisterPage defaultType="citizen" />}
+            />
+            <Route
+              path="/register/official"
+              element={<RegisterPage defaultType="official" />}
+            />
             <Route
               path="/forgot-password"
               element={<ForgotResetPasswordPage mode="forgot" />}

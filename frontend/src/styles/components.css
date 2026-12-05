@@ -1251,3 +1251,50 @@
   gap: 0.65rem;
   margin-block-start: 1rem;
 }
+
+.password-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.password-input-wrap .input {
+  flex: 1 1 auto;
+}
+
+.password-toggle-btn {
+  flex-shrink: 0;
+}
+
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  margin-block-end: 1rem;
+}
+
+.role-selector-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 38px;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.role-selector-btn.is-selected {
+  background: var(--color-surface);
+  color: var(--color-blue-700);
+  box-shadow: var(--shadow-xs);
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, KeyRound, RefreshCw, WifiOff } from 'lucide-react';
+import PasswordInput from '../common/PasswordInput';
 import { MQTT_STATUS } from '../../services/mqtt';
 
 export default function ConnectionBanner({
@@ -66,14 +67,11 @@ export default function ConnectionBanner({
                     </div>
                     <div className="field">
                       <label htmlFor="session-mqtt-pass">Subscriber Password</label>
-                      <input
+                      <PasswordInput
                         id="session-mqtt-pass"
-                        className="input"
-                        type="password"
-                        autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        required
+                        autoComplete="current-password"
                       />
                     </div>
                   </div>

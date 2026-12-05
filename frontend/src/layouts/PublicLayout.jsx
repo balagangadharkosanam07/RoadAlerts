@@ -35,21 +35,6 @@ export default function PublicLayout() {
             </span>
           </Link>
 
-          <nav className="public-nav-links" aria-label="Primary">
-            <NavLink to="/" end className="public-nav-link">
-              Home
-            </NavLink>
-            <a href="/#about" className="public-nav-link">
-              About
-            </a>
-            <a href="/#how-it-works" className="public-nav-link">
-              How It Works
-            </a>
-            <a href="/#alert-categories" className="public-nav-link">
-              Alert Categories
-            </a>
-          </nav>
-
           <div className="public-actions">
             {isAuthenticated ? (
               <Link to={dashboardHome} className="btn btn--primary btn--sm">
@@ -60,7 +45,7 @@ export default function PublicLayout() {
                 <Link to="/login" className="btn btn--sm">
                   Login
                 </Link>
-                <Link to="/register/citizen" className="btn btn--primary btn--sm">
+                <Link to="/register" className="btn btn--primary btn--sm">
                   Register
                 </Link>
               </>
@@ -110,33 +95,13 @@ export default function PublicLayout() {
                   </NavLink>
                 </li>
                 <li>
-                  <a href="/#about" className="nav-link" onClick={closeMenu}>
-                    About
-                  </a>
-                </li>
-                <li>
-                  <a href="/#how-it-works" className="nav-link" onClick={closeMenu}>
-                    How It Works
-                  </a>
-                </li>
-                <li>
-                  <a href="/#alert-categories" className="nav-link" onClick={closeMenu}>
-                    Alert Categories
-                  </a>
-                </li>
-                <li>
                   <NavLink to="/login" className="nav-link" onClick={closeMenu}>
-                    Citizen / Official Login
+                    Login
                   </NavLink>
                 </li>
                 <li>
-                  <NavLink to="/register/citizen" className="nav-link" onClick={closeMenu}>
-                    Citizen Registration
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/register/official" className="nav-link" onClick={closeMenu}>
-                    Official Registration
+                  <NavLink to="/register" className="nav-link" onClick={closeMenu}>
+                    Register
                   </NavLink>
                 </li>
               </ul>
@@ -158,10 +123,8 @@ export default function PublicLayout() {
             </div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-            <a href="/#about">About</a>
-            <a href="/#alert-categories">Alert Categories</a>
-            <a href="/#how-it-works">How It Works</a>
-            <Link to="/register/official">Official Portal</Link>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
             <Link to="/admin/login">Admin Login</Link>
           </div>
         </div>

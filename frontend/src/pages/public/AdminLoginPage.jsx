@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Shield } from 'lucide-react';
+import PasswordInput from '../../components/common/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../services/api';
 
@@ -66,14 +67,11 @@ export default function AdminLoginPage() {
 
           <div className="field">
             <label htmlFor="admin-password">Password</label>
-            <input
+            <PasswordInput
               id="admin-password"
-              className="input"
-              type="password"
-              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
+              autoComplete="current-password"
             />
           </div>
 
@@ -82,9 +80,9 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div style={{ marginBlockStart: '1rem', fontSize: '0.85rem' }}>
-          <Link to="/login">Back to Citizen / Official Login</Link>
-        </div>
+        <p className="muted" style={{ marginBlockStart: '1rem', marginBlockEnd: 0, fontSize: '0.86rem', textAlign: 'center' }}>
+          <Link to="/login">Citizen / Official Login</Link>
+        </p>
       </section>
     </div>
   );

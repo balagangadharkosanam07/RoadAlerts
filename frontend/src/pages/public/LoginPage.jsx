@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Building2, LogIn, User } from 'lucide-react';
+import PasswordInput from '../../components/common/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../services/api';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
+  const [accountType, setAccountType] = useState('citizen');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -23,6 +24,15 @@ export default function LoginPage() {
     setError('');
     try {
       const user = await login(email, password, false);
+      if (user.role !== accountType) {
+        await logout();
+        setError(
+          `This email belongs to a ${user.role === 'official' ? 'Government Official' : 'Citizen'} account. Please select "${
+            user.role === 'official' ? 'Government Official' : 'Citizen'
+          }" above to sign in.`
+        );
+        return;
+      }
       navigate(user.role === 'official' ? '/official' : '/citizen');
     } catch (err) {
       setError(getApiErrorMessage(err, 'Invalid login credentials.'));
@@ -34,10 +44,37 @@ export default function LoginPage() {
   return (
     <div className="auth-shell">
       <section className="card auth-card">
-        <h1 className="page-title">Citizen &amp; Official Login</h1>
+        <h1 className="page-title">Sign In to Road Alerts</h1>
         <p className="page-description" style={{ marginBlockEnd: '1rem' }}>
-          Sign in to report road problems, vote on alerts, or publish official advisories.
+          Choose your account type to continue.
         </p>
+
+        <div className="role-selector" role="group" aria-label="Select account type">
+          <button
+            type="button"
+            className={`role-selector-btn ${accountType === 'citizen' ? 'is-selected' : ''}`}
+            aria-pressed={accountType === 'citizen'}
+            onClick={() => {
+              setAccountType('citizen');
+              setError('');
+            }}
+          >
+            <User size={16} aria-hidden="true" />
+            Citizen
+          </button>
+          <button
+            type="button"
+            className={`role-selector-btn ${accountType === 'official' ? 'is-selected' : ''}`}
+            aria-pressed={accountType === 'official'}
+            onClick={() => {
+              setAccountType('official');
+              setError('');
+            }}
+          >
+            <Building2 size={16} aria-hidden="true" />
+            Government Official
+          </button>
+        </div>
 
         {error && (
           <div className="banner banner--danger" role="alert">
@@ -49,7 +86,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.85rem' }}>
           <div className="field">
-            <label htmlFor="login-email">Email Address</label>
+            <label htmlFor="login-email">
+              {accountType === 'official' ? 'Official Email Address' : 'Email Address'}
+            </label>
             <input
               id="login-email"
               className="input"
@@ -62,46 +101,40 @@ export default function LoginPage() {
           </div>
 
           <div className="field">
-            <label htmlFor="login-password">Password</label>
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
-              <input
-                id="login-password"
-                className="input"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setShowPassword((s) => !s)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
-              </button>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem'
+              }}
+            >
+              <label htmlFor="login-password">Password</label>
+              <Link to="/forgot-password" style={{ fontSize: '0.8rem' }}>
+                Forgot password?
+              </Link>
             </div>
+            <PasswordInput
+              id="login-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
           </div>
 
           <button type="submit" className="btn btn--primary" disabled={busy}>
             <LogIn size={16} aria-hidden="true" />
-            {busy ? 'Signing in…' : 'Sign In'}
+            {busy
+              ? 'Signing in…'
+              : accountType === 'official'
+                ? 'Sign In as Government Official'
+                : 'Sign In as Citizen'}
           </button>
         </form>
 
-        <div style={{ marginBlockStart: '1rem', fontSize: '0.85rem', display: 'grid', gap: '0.35rem' }}>
-          <Link to="/forgot-password">Forgot password?</Link>
-          <span>
-            New commuter? <Link to="/register/citizen">Register as Citizen</Link>
-          </span>
-          <span>
-            Government department staff? <Link to="/register/official">Official Registration</Link>
-          </span>
-          <span>
-            System Administrator? <Link to="/admin/login">Admin Login</Link>
-          </span>
-        </div>
+        <p className="muted" style={{ marginBlockStart: '1rem', marginBlockEnd: 0, fontSize: '0.86rem', textAlign: 'center' }}>
+          Don&apos;t have an account? <Link to="/register">Register</Link>
+        </p>
       </section>
     </div>
   );

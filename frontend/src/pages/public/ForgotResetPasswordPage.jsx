@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import PasswordInput from '../../components/common/PasswordInput';
 import { api, getApiErrorMessage } from '../../services/api';
 
 export default function ForgotResetPasswordPage({ mode = 'forgot' }) {
@@ -108,14 +109,12 @@ export default function ForgotResetPasswordPage({ mode = 'forgot' }) {
             </div>
             <div className="field">
               <label htmlFor="rp-pass">New Password (8+ chars)</label>
-              <input
+              <PasswordInput
                 id="rp-pass"
-                className="input"
-                type="password"
-                minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                required
+                autoComplete="new-password"
+                minLength={8}
               />
             </div>
             <button type="submit" className="btn btn--primary" disabled={busy}>
