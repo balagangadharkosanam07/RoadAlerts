@@ -109,11 +109,13 @@ export default function NotificationsPage() {
                 <span className="muted" style={{ fontSize: '0.78rem' }}>
                   {formatTimestamp(n.created_at)}
                 </span>
-                {n.related_alert_id && (
-                  <Link to={`/alerts/${n.related_alert_id}`} className="btn btn--sm">
-                    View Related Alert
-                  </Link>
-                )}
+                {n.related_alert_id &&
+                  n.type !== 'primary_iot_alert' &&
+                  n.alert_source_type !== 'iot' && (
+                    <Link to={`/alerts/${n.related_alert_id}`} className="btn btn--sm">
+                      View Related Alert
+                    </Link>
+                  )}
                 {!n.is_read && (
                   <button
                     type="button"

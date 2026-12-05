@@ -390,7 +390,12 @@ router.post('/logout', async (req, res, next) => {
         hashToken(rawRefresh)
       ]);
     }
-    res.clearCookie('ra_refresh', { path: '/api/v1/auth' });
+    res.clearCookie('ra_refresh', {
+      httpOnly: true,
+      secure: env.isProd,
+      sameSite: env.isProd ? 'none' : 'lax',
+      path: '/api/v1/auth'
+    });
     return res.json({ message: 'Logged out successfully.' });
   } catch (err) {
     return next(err);

@@ -7,7 +7,7 @@ const router = express.Router();
 router.get('/', authenticate, async (req, res, next) => {
   try {
     const { rows } = await query(
-      `SELECT n.*, a.title AS alert_title
+      `SELECT n.*, a.title AS alert_title, a.source_type AS alert_source_type
        FROM notifications n
        LEFT JOIN alerts a ON a.id = n.related_alert_id
        WHERE n.recipient_id = $1

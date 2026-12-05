@@ -23,3 +23,13 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      - key: EMQX_ENABLED
+        value: "false"
+      - key: EMQX_BROKER_URL
+        sync: false
+      - key: EMQX_TOPIC
+        sync: false
+      - key: EMQX_USERNAME
+        sync: false
+      - key: EMQX_PASSWORD
+        sync: false

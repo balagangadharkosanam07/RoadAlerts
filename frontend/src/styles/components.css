@@ -1686,6 +1686,36 @@
   }
 }
 
+@media (max-width: 480px) {
+  .public-header-inner {
+    gap: 0.4rem;
+    padding-inline: 0.75rem;
+  }
+
+  .public-header .brand-tag {
+    display: none;
+  }
+
+  .public-actions {
+    gap: 0.4rem;
+  }
+
+  .public-actions .btn--sm {
+    padding-inline: 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .coverage-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .main-content {
+    padding-block-end: 5rem;
+  }
+}
+
 .coverage-fact strong {
   display: block;
   font-size: 0.95rem;

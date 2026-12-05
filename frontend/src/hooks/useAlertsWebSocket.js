@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { API_BASE_URL, getAccessToken } from '../services/api';
 
 function buildWsUrl(token) {
-  const url = new URL(API_BASE_URL);
+  const url = new URL(API_BASE_URL, window.location.origin);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   url.pathname = '/ws/alerts';
   url.search = `?token=${encodeURIComponent(token)}`;

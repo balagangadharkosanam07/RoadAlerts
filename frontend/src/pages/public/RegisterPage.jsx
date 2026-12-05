@@ -239,13 +239,14 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
                   </div>
 
                   <div className="field">
-                    <label className="field-label" htmlFor="reg-badge">Employee / Badge ID</label>
+                    <label className="field-label" htmlFor="reg-badge">Employee / Badge ID *</label>
                     <input
                       id="reg-badge"
                       className="input"
                       value={form.employee_badge_id}
                       onChange={(e) => setForm({ ...form, employee_badge_id: e.target.value })}
-                      placeholder="Optional official ID"
+                      required
+                      placeholder="e.g., AP-MUN-1042"
                     />
                   </div>
                 </div>
@@ -262,8 +263,8 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   required
-                  minLength={6}
-                  placeholder="Minimum 6 characters"
+                  minLength={8}
+                  placeholder="Minimum 8 characters"
                 />
               </div>
 
@@ -274,7 +275,7 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
                   value={form.confirm_password}
                   onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
                   required
-                  minLength={6}
+                  minLength={8}
                   placeholder="Re-enter password"
                 />
               </div>
