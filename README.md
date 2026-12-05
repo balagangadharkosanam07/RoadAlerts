@@ -1,19 +1,36 @@
 # Road Alerts — Smart Road Monitoring and Alert System
 
-Full-stack responsive web application for monitoring road conditions, reporting road issues with image evidence, publishing official government announcements, and receiving real-time IoT waterlogging alerts.
+Full-stack responsive civic road safety platform combining automated ESP32/EMQX IoT waterlogging telemetry, official government department advisories, and geo-tagged citizen hazard reports behind role-based authentication.
 
-- **Frontend (`frontend/`):** React + Vite + JavaScript, React Router, MQTT.js (EMQX WSS live telemetry), Supabase Realtime, Leaflet/OpenStreetMap + Google Maps coordinate picker & links.
-- **Backend (`backend/`):** Node.js + Express REST API, JWT access + HTTP-only refresh token rotation, `bcryptjs`, magic-byte image upload validation, Supabase PostgreSQL + Storage, EMQX/HTTP IoT alert processor (debounce + hysteresis), UTC expiry scheduler (with Render cold-start catch-up), duplicate proximity detection, and immutable audit logs.
-- **Database (`supabase/migrations/`):** Normalized PostgreSQL schema, foreign keys, indexes, RLS policies, Realtime publication, and default seed data.
+## Architecture
 
-## Quick Start
+- **Frontend (`frontend/`):** React + Vite + JavaScript, React Router (`GuestOnlyRoute` & `ProtectedRoute`), authenticated WebSocket client (`/ws/alerts`), Supabase Realtime subscriptions, and Leaflet/OpenStreetMap coordinate picker.
+- **Backend (`backend/`):** Node.js + Express REST API (`app.set('trust proxy', 1)`), JWT access tokens + HTTP-only `ra_refresh` cookie rotation, `bcryptjs`, magic-byte image validation, Supabase PostgreSQL + Storage (`alert-evidence`), EMQX Cloud MQTT bridge + WebSocket hub (`ws`), offline auto-clear scheduler, and immutable audit logs.
+- **Database (`supabase/migrations/`):** PostgreSQL schema (`001`–`006`) covering 15 tables, RLS policies, Realtime publication, departments, alert categories, and `device01` prototype config.
 
-1. Run the SQL migrations in `supabase/migrations/` in order (`001`, `002`, `003`) on your Supabase PostgreSQL project, and create a Supabase Storage bucket named `alert-evidence`.
-2. Copy `backend/.env.example` → `backend/.env` and fill in your Supabase, JWT, and EMQX credentials.
-3. Copy `frontend/.env.example` → `frontend/.env` and fill in `VITE_API_URL`, Supabase Anon keys (for Realtime), and EMQX read-only WSS subscriber credentials.
-4. Install and start both apps in separate terminals:
+## Quick Start (Local Development)
+
+1. Configure environment files (never commit `.env`):
+   - Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, JWT secrets, and EMQX credentials (`EMQX_ENABLED=true` for live IoT ingestion).
+   - Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL=http://localhost:5000/api/v1` (plus optional `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`).
+2. Install dependencies:
    ```bash
-   cd backend && npm install && npm run dev
-   cd frontend && npm install && npm run dev
+   npm --prefix backend install
+   npm --prefix frontend install
    ```
-5. Create an initial Administrator account using `backend/scripts/createAdmin.js` (`npm run bootstrap-admin`).
+3. Run database migrations (`001`–`006`) and bootstrap an Administrator user:
+   ```bash
+   npm --prefix backend run migrate
+   npm --prefix backend run bootstrap-admin
+   ```
+   Also ensure a public Supabase Storage bucket named `alert-evidence` exists in your Supabase project.
+4. Start backend and frontend in separate terminals:
+   ```bash
+   npm --prefix backend run dev
+   npm --prefix frontend run dev
+   ```
+
+## Deployment
+
+- **Backend (Render):** Blueprint provided in `render.yaml` (`rootDir: backend`, `startCommand: npm start`, health check `/api/v1/health`). Set `CLIENT_ORIGIN` to your deployed frontend URL along with Supabase and EMQX env vars.
+- **Frontend (Vercel):** SPA rewrite configured in `frontend/vercel.json`. Deploy with Root Directory set to `frontend` and `VITE_API_URL` pointing to `https://<your-backend-domain>/api/v1`.

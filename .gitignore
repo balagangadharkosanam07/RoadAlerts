@@ -8,6 +8,7 @@ frontend/dist/
 frontend/.vite/
 dist/
 .vite/
+client/
 
 # Environment secrets (never commit .env files)
 .env
