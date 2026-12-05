@@ -1,9 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Filter, Map, RotateCcw, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Check, Filter, Map, MapPin, RotateCcw, Search } from 'lucide-react';
 import AlertCard from '../../components/alerts/AlertCard';
 import MapView from '../../components/alerts/MapView';
 import { api, getApiErrorMessage } from '../../services/api';
 import { supabase } from '../../services/supabaseClient';
+
+const DEFAULT_FILTERS = {
+  search: '',
+  status: 'active',
+  category_id: '',
+  department_id: '',
+  severity: '',
+  date_from: '',
+  date_to: '',
+  sort: 'newest',
+  page: 1
+};
 
 export default function PublicAlertsPage() {
   const [alerts, setAlerts] = useState([]);
@@ -14,19 +26,16 @@ export default function PublicAlertsPage() {
   const [error, setError] = useState('');
   const [showMap, setShowMap] = useState(false);
 
+  // Applied filter state
   const [selectedSources, setSelectedSources] = useState([]);
-  const [filters, setFilters] = useState({
-    search: '',
-    status: 'active',
-    category_id: '',
-    department_id: '',
-    severity: '',
-    date_from: '',
-    date_to: '',
-    sort: 'newest',
-    page: 1
-  });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [userCoords, setUserCoords] = useState(null);
+
+  // Filter screen toggle & draft state (only committed on Apply)
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [draftSources, setDraftSources] = useState([]);
+  const [draftFilters, setDraftFilters] = useState(DEFAULT_FILTERS);
+  const [draftUserCoords, setDraftUserCoords] = useState(null);
 
   useEffect(() => {
     document.title = 'Road Alerts Feed | Road Alerts';
@@ -37,6 +46,19 @@ export default function PublicAlertsPage() {
       })
       .catch(() => {});
   }, []);
+
+  const activeFilterCount = useMemo(() => {
+    let count = selectedSources.length;
+    if (filters.search.trim()) count += 1;
+    if (filters.status !== 'active') count += 1;
+    if (filters.category_id) count += 1;
+    if (filters.department_id) count += 1;
+    if (filters.severity) count += 1;
+    if (filters.date_from) count += 1;
+    if (filters.date_to) count += 1;
+    if (filters.sort !== 'newest') count += 1;
+    return count;
+  }, [selectedSources, filters]);
 
   const fetchAlerts = useCallback(async () => {
     setLoading(true);
@@ -67,7 +89,6 @@ export default function PublicAlertsPage() {
     fetchAlerts();
   }, [fetchAlerts]);
 
-  // Supabase Realtime updates for alert feed
   useEffect(() => {
     if (!supabase) return undefined;
     const channel = supabase
@@ -82,201 +103,332 @@ export default function PublicAlertsPage() {
     };
   }, [fetchAlerts]);
 
-  const toggleSource = (source) => {
-    setSelectedSources((prev) =>
-      prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source]
-    );
-    setFilters((f) => ({ ...f, page: 1 }));
+  const openFilterPanel = () => {
+    setDraftSources([...selectedSources]);
+    setDraftFilters({ ...filters });
+    setDraftUserCoords(userCoords);
+    setIsFilterOpen(true);
   };
 
-  const requestUserLocation = () => {
+  const handleBackFromFilters = () => {
+    setIsFilterOpen(false);
+  };
+
+  const toggleDraftSource = (source) => {
+    setDraftSources((prev) =>
+      prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source]
+    );
+  };
+
+  const requestDraftLocation = () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setFilters((f) => ({ ...f, sort: 'nearest', page: 1 }));
+        setDraftUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setDraftFilters((f) => ({ ...f, sort: 'nearest' }));
       },
       () => {}
     );
   };
 
-  const clearFilters = () => {
-    setSelectedSources([]);
-    setFilters({
-      search: '',
-      status: 'active',
-      category_id: '',
-      department_id: '',
-      severity: '',
-      date_from: '',
-      date_to: '',
-      sort: 'newest',
-      page: 1
-    });
+  const handleApplyFilters = (e) => {
+    e.preventDefault();
+    setSelectedSources([...draftSources]);
+    setFilters({ ...draftFilters, page: 1 });
+    setUserCoords(draftUserCoords);
+    setIsFilterOpen(false);
   };
+
+  const handleResetDraft = () => {
+    setDraftSources([]);
+    setDraftFilters(DEFAULT_FILTERS);
+    setDraftUserCoords(null);
+  };
+
+  const clearAllApplied = () => {
+    setSelectedSources([]);
+    setFilters(DEFAULT_FILTERS);
+    setUserCoords(null);
+  };
+
+  if (isFilterOpen) {
+    return (
+      <div>
+        <div className="page-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn--sm" onClick={handleBackFromFilters}>
+              <ArrowLeft size={15} aria-hidden="true" />
+              Back
+            </button>
+            <div>
+              <h1 className="page-title">Filter Road Alerts</h1>
+              <p className="page-description">
+                Choose options across categories below and click Apply.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleApplyFilters} className="filter-panel-sections">
+          {/* Category 1: Alert Source */}
+          <section className="filter-section" aria-labelledby="flt-cat-source">
+            <h2 id="flt-cat-source" className="filter-section-title">
+              1. Alert Source Category
+            </h2>
+            <div className="filter-tabs" role="group" aria-label="Alert source categories" style={{ marginBlockEnd: 0 }}>
+              <button
+                type="button"
+                className={`filter-tab ${draftSources.includes('iot') ? 'is-active-iot' : ''}`}
+                aria-pressed={draftSources.includes('iot')}
+                onClick={() => toggleDraftSource('iot')}
+              >
+                Primary · IoT Alerts
+              </button>
+              <button
+                type="button"
+                className={`filter-tab ${
+                  draftSources.includes('government') ? 'is-active-government' : ''
+                }`}
+                aria-pressed={draftSources.includes('government')}
+                onClick={() => toggleDraftSource('government')}
+              >
+                Secondary · Government Alerts
+              </button>
+              <button
+                type="button"
+                className={`filter-tab ${draftSources.includes('citizen') ? 'is-active-citizen' : ''}`}
+                aria-pressed={draftSources.includes('citizen')}
+                onClick={() => toggleDraftSource('citizen')}
+              >
+                Public · Citizen Reports
+              </button>
+            </div>
+          </section>
+
+          {/* Category 2: Search & Feed Status */}
+          <section className="filter-section" aria-labelledby="flt-cat-search">
+            <h2 id="flt-cat-search" className="filter-section-title">
+              2. Search &amp; Alert Status
+            </h2>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="flt-search">Keyword (Title, Road, or Area)</label>
+                <input
+                  id="flt-search"
+                  className="input"
+                  type="search"
+                  placeholder="e.g., Benz Circle, MG Road, waterlogging…"
+                  value={draftFilters.search}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, search: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="flt-status">Alert Status</label>
+                <select
+                  id="flt-status"
+                  className="select"
+                  value={draftFilters.status}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, status: e.target.value }))
+                  }
+                >
+                  <option value="active">Active Alerts (Default)</option>
+                  <option value="history">Historical (Resolved &amp; Expired)</option>
+                  <option value="resolved">Resolved Only</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {/* Category 3: Issue Type & Department */}
+          <section className="filter-section" aria-labelledby="flt-cat-type">
+            <h2 id="flt-cat-type" className="filter-section-title">
+              3. Issue Type &amp; Government Department
+            </h2>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="flt-category">Issue Category</label>
+                <select
+                  id="flt-category"
+                  className="select"
+                  value={draftFilters.category_id}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, category_id: e.target.value }))
+                  }
+                >
+                  <option value="">All Categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="flt-dept">Government Department</label>
+                <select
+                  id="flt-dept"
+                  className="select"
+                  value={draftFilters.department_id}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, department_id: e.target.value }))
+                  }
+                >
+                  <option value="">All Departments</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {/* Category 4: Severity & Date Range */}
+          <section className="filter-section" aria-labelledby="flt-cat-sev">
+            <h2 id="flt-cat-sev" className="filter-section-title">
+              4. Severity &amp; Date Range
+            </h2>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="flt-severity">Severity Level</label>
+                <select
+                  id="flt-severity"
+                  className="select"
+                  value={draftFilters.severity}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, severity: e.target.value }))
+                  }
+                >
+                  <option value="">Any Severity</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="flt-from">From Date</label>
+                <input
+                  id="flt-from"
+                  className="input"
+                  type="date"
+                  value={draftFilters.date_from}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, date_from: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="flt-to">To Date</label>
+                <input
+                  id="flt-to"
+                  className="input"
+                  type="date"
+                  value={draftFilters.date_to}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, date_to: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Category 5: Sorting & Distance */}
+          <section className="filter-section" aria-labelledby="flt-cat-sort">
+            <h2 id="flt-cat-sort" className="filter-section-title">
+              5. Sorting &amp; Proximity
+            </h2>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="flt-sort">Sort Order</label>
+                <select
+                  id="flt-sort"
+                  className="select"
+                  value={draftFilters.sort}
+                  onChange={(e) =>
+                    setDraftFilters((f) => ({ ...f, sort: e.target.value }))
+                  }
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="severity">Highest Severity</option>
+                  {draftUserCoords && <option value="nearest">Nearest to Me</option>}
+                </select>
+              </div>
+
+              <div className="field" style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className="btn" onClick={requestDraftLocation}>
+                  <MapPin size={15} aria-hidden="true" />
+                  {draftUserCoords ? 'Location Enabled (Nearest Ready)' : 'Use My Location'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div className="form-actions" style={{ justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button type="button" className="btn" onClick={handleBackFromFilters}>
+                <ArrowLeft size={15} aria-hidden="true" />
+                Back
+              </button>
+              <button type="button" className="btn" onClick={handleResetDraft}>
+                <RotateCcw size={15} aria-hidden="true" />
+                Reset
+              </button>
+            </div>
+            <button type="submit" className="btn btn--primary">
+              <Check size={16} aria-hidden="true" />
+              Apply Filters
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Road Alerts Feed</h1>
+          <h1 className="page-title">Road Alerts</h1>
           <p className="page-description">
-            Browse active IoT waterlogging alerts, official government announcements, and
-            verified citizen road reports.
+            Active IoT waterlogging alerts, official government announcements, and citizen reports.
           </p>
         </div>
 
         <div className="page-actions">
+          <button type="button" className="btn btn--primary" onClick={openFilterPanel}>
+            <Filter size={16} aria-hidden="true" />
+            Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+          </button>
           <button type="button" className="btn" onClick={() => setShowMap((s) => !s)}>
             <Map size={16} aria-hidden="true" />
-            {showMap ? 'Hide Map' : 'Show Map'}
-          </button>
-          <button type="button" className="btn" onClick={requestUserLocation}>
-            Sort Nearest to Me
+            {showMap ? 'Hide Map' : 'Map'}
           </button>
         </div>
       </div>
 
-      {/* Category Source Filter Pills */}
-      <div className="filter-tabs" role="group" aria-label="Alert source categories">
-        <button
-          type="button"
-          className={`filter-tab ${selectedSources.includes('iot') ? 'is-active-iot' : ''}`}
-          aria-pressed={selectedSources.includes('iot')}
-          onClick={() => toggleSource('iot')}
-        >
-          Primary · IoT Alerts
-        </button>
-        <button
-          type="button"
-          className={`filter-tab ${
-            selectedSources.includes('government') ? 'is-active-government' : ''
-          }`}
-          aria-pressed={selectedSources.includes('government')}
-          onClick={() => toggleSource('government')}
-        >
-          Secondary · Government Alerts
-        </button>
-        <button
-          type="button"
-          className={`filter-tab ${selectedSources.includes('citizen') ? 'is-active-citizen' : ''}`}
-          aria-pressed={selectedSources.includes('citizen')}
-          onClick={() => toggleSource('citizen')}
-        >
-          Public · Citizen Reports
-        </button>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <section className="card" style={{ marginBlockEnd: '1.25rem' }} aria-label="Search and filter alerts">
-        <div className="form-grid">
-          <div className="field">
-            <label htmlFor="flt-search">Search Title, Road, or Area</label>
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
-              <input
-                id="flt-search"
-                className="input"
-                type="search"
-                placeholder="e.g., Benz Circle, MG Road, waterlogging…"
-                value={filters.search}
-                onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
-              />
-            </div>
-          </div>
-
-          <div className="field">
-            <label htmlFor="flt-status">Feed Status</label>
-            <select
-              id="flt-status"
-              className="select"
-              value={filters.status}
-              onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value, page: 1 }))}
-            >
-              <option value="active">Active Alerts (Default)</option>
-              <option value="history">Historical (Resolved &amp; Expired)</option>
-              <option value="resolved">Resolved Only</option>
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="flt-category">Issue Category</label>
-            <select
-              id="flt-category"
-              className="select"
-              value={filters.category_id}
-              onChange={(e) => setFilters((f) => ({ ...f, category_id: e.target.value, page: 1 }))}
-            >
-              <option value="">All Categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="flt-dept">Government Department</label>
-            <select
-              id="flt-dept"
-              className="select"
-              value={filters.department_id}
-              onChange={(e) =>
-                setFilters((f) => ({ ...f, department_id: e.target.value, page: 1 }))
-              }
-            >
-              <option value="">All Departments</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="flt-severity">Severity</label>
-            <select
-              id="flt-severity"
-              className="select"
-              value={filters.severity}
-              onChange={(e) => setFilters((f) => ({ ...f, severity: e.target.value, page: 1 }))}
-            >
-              <option value="">Any Severity</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="flt-sort">Sort By</label>
-            <select
-              id="flt-sort"
-              className="select"
-              value={filters.sort}
-              onChange={(e) => setFilters((f) => ({ ...f, sort: e.target.value, page: 1 }))}
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="severity">Highest Severity</option>
-              {userCoords && <option value="nearest">Nearest First</option>}
-            </select>
-          </div>
-        </div>
-
-        <div className="form-actions">
-          <button type="button" className="btn btn--sm" onClick={clearFilters}>
-            <RotateCcw size={14} aria-hidden="true" />
-            Clear All Filters
-          </button>
-          <span className="muted" style={{ fontSize: '0.82rem' }}>
-            <Filter size={13} aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }} />{' '}
-            {pagination.total} matching alerts
+      {/* Show matched count ONLY when filters are actually active */}
+      {activeFilterCount > 0 && (
+        <div className="filter-summary-bar" role="status">
+          <span>
+            {pagination.total} matching {pagination.total === 1 ? 'alert' : 'alerts'} (
+            {activeFilterCount} {activeFilterCount === 1 ? 'filter' : 'filters'} active)
           </span>
+          <button type="button" className="btn btn--sm" onClick={clearAllApplied}>
+            <RotateCcw size={13} aria-hidden="true" />
+            Clear Filters
+          </button>
         </div>
-      </section>
+      )}
 
       {showMap && (
         <section className="card" style={{ marginBlockEnd: '1.25rem' }}>
@@ -305,8 +457,12 @@ export default function PublicAlertsPage() {
         </div>
       ) : alerts.length === 0 ? (
         <div className="card empty-state">
-          <strong>No alerts match your current filters</strong>
-          <span>Try clearing filters or switching to Historical alerts.</span>
+          <strong>No alerts found</strong>
+          <span>
+            {activeFilterCount > 0
+              ? 'Try adjusting or clearing your active filters.'
+              : 'No active road alerts at the moment.'}
+          </span>
         </div>
       ) : (
         <>
