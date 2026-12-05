@@ -301,16 +301,17 @@ export default function DashboardLayout() {
         </main>
       </div>
 
-      {user?.role === 'citizen' && (
-        <Link
-          to="/citizen/report/new"
-          className="fab-create"
-          aria-label="Report a Road Problem"
-        >
-          <Plus size={20} aria-hidden="true" />
-          <span>Report Issue</span>
-        </Link>
-      )}
+      {user?.role === 'citizen' &&
+        (location.pathname === '/citizen' || location.pathname === '/citizen/reports') && (
+          <Link
+            to="/citizen/report/new"
+            className="fab-create"
+            aria-label="Report a Road Problem"
+          >
+            <Plus size={20} aria-hidden="true" />
+            <span>Report Issue</span>
+          </Link>
+        )}
     </div>
   );
 }

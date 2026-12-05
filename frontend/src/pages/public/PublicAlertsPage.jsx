@@ -178,7 +178,7 @@ export default function PublicAlertsPage() {
             <div className="filter-tabs" role="group" aria-label="Alert source categories" style={{ marginBlockEnd: 0 }}>
               <button
                 type="button"
-                className={`filter-tab ${draftSources.includes('iot') ? 'is-active-iot' : ''}`}
+                className={`filter-tab ${draftSources.includes('iot') ? 'is-active' : ''}`}
                 aria-pressed={draftSources.includes('iot')}
                 onClick={() => toggleDraftSource('iot')}
               >
@@ -186,9 +186,7 @@ export default function PublicAlertsPage() {
               </button>
               <button
                 type="button"
-                className={`filter-tab ${
-                  draftSources.includes('government') ? 'is-active-government' : ''
-                }`}
+                className={`filter-tab ${draftSources.includes('government') ? 'is-active' : ''}`}
                 aria-pressed={draftSources.includes('government')}
                 onClick={() => toggleDraftSource('government')}
               >
@@ -196,7 +194,7 @@ export default function PublicAlertsPage() {
               </button>
               <button
                 type="button"
-                className={`filter-tab ${draftSources.includes('citizen') ? 'is-active-citizen' : ''}`}
+                className={`filter-tab ${draftSources.includes('citizen') ? 'is-active' : ''}`}
                 aria-pressed={draftSources.includes('citizen')}
                 onClick={() => toggleDraftSource('citizen')}
               >
@@ -374,16 +372,10 @@ export default function PublicAlertsPage() {
           </section>
 
           <div className="form-actions" style={{ justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <button type="button" className="btn" onClick={handleBackFromFilters}>
-                <ArrowLeft size={15} aria-hidden="true" />
-                Back
-              </button>
-              <button type="button" className="btn" onClick={handleResetDraft}>
-                <RotateCcw size={15} aria-hidden="true" />
-                Reset
-              </button>
-            </div>
+            <button type="button" className="btn" onClick={handleResetDraft}>
+              <RotateCcw size={15} aria-hidden="true" />
+              Reset
+            </button>
             <button type="submit" className="btn btn--primary">
               <Check size={16} aria-hidden="true" />
               Apply Filters

@@ -63,19 +63,6 @@ export default function ProfileSettingsPage() {
           <h1 className="page-title">My Profile</h1>
           <p className="page-description">View your account details and update your information.</p>
         </div>
-        {!isEditing && (
-          <button
-            type="button"
-            className="btn btn--primary"
-            onClick={() => {
-              setSaved('');
-              setIsEditing(true);
-            }}
-          >
-            <Pencil size={15} aria-hidden="true" />
-            Edit
-          </button>
-        )}
       </div>
 
       {error && (
@@ -123,6 +110,20 @@ export default function ProfileSettingsPage() {
               <dd className="mono">{settings?.nearby_radius_km ?? 10} km</dd>
             </div>
           </dl>
+
+          <div className="form-actions">
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => {
+                setSaved('');
+                setIsEditing(true);
+              }}
+            >
+              <Pencil size={15} aria-hidden="true" />
+              Edit
+            </button>
+          </div>
         </section>
       ) : (
         <form className="card" onSubmit={handleSave} style={{ maxInlineSize: '640px' }}>

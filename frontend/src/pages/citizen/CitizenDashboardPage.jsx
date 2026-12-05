@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, FilePlus2, MapPin } from 'lucide-react';
+import { CheckCircle2, Clock, MapPin } from 'lucide-react';
 import AlertCard from '../../components/alerts/AlertCard';
 import StatusCard from '../../components/iot/StatusCard';
 import { api } from '../../services/api';
@@ -33,12 +33,6 @@ export default function CitizenDashboardPage() {
           <p className="page-description">
             Track your submitted road reports and view active IoT, Government, and Citizen alerts.
           </p>
-        </div>
-        <div className="page-actions">
-          <Link to="/citizen/report/new" className="btn btn--orange">
-            <FilePlus2 size={16} aria-hidden="true" />
-            Report Road Issue
-          </Link>
         </div>
       </div>
 

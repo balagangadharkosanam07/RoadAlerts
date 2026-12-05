@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FilePlus2 } from 'lucide-react';
 import AlertCard from '../../components/alerts/AlertCard';
 import { api, getApiErrorMessage } from '../../services/api';
 
@@ -27,10 +25,6 @@ export default function MyReportsPage() {
             Click any report card to view full details, uploaded photo evidence, and status.
           </p>
         </div>
-        <Link to="/citizen/report/new" className="btn btn--orange">
-          <FilePlus2 size={16} aria-hidden="true" />
-          New Report
-        </Link>
       </div>
 
       {error && (
@@ -46,9 +40,7 @@ export default function MyReportsPage() {
       ) : reports.length === 0 ? (
         <div className="card empty-state">
           <strong>You haven&apos;t submitted any road reports yet</strong>
-          <Link to="/citizen/report/new" className="btn btn--orange">
-            Submit First Report
-          </Link>
+          <span>Use the + Report Issue button below to report a road problem.</span>
         </div>
       ) : (
         <div className="card-grid">
