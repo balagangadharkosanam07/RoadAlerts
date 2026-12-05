@@ -16,7 +16,6 @@ import {
   Megaphone,
   Menu,
   Plus,
-  Settings,
   ShieldAlert,
   User,
   UserCheck,
@@ -31,6 +30,7 @@ function getSidebarItems(role) {
   if (role === 'admin') {
     return [
       { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/admin/profile', label: 'My Profile', icon: User },
       { to: '/admin/citizens', label: 'Citizen Management', icon: Users },
       { to: '/admin/officials', label: 'Government Users', icon: UserCheck },
       { to: '/admin/approvals', label: 'Official Approvals', icon: ClipboardCheck },
@@ -40,8 +40,7 @@ function getSidebarItems(role) {
       { to: '/alerts', label: 'Road Alerts', icon: MapPin },
       { to: '/admin/iot', label: 'IoT Device Management', icon: Cpu },
       { to: '/admin/notifications', label: 'Notifications', icon: Bell },
-      { to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
-      { to: '/admin/settings', label: 'Settings', icon: Settings }
+      { to: '/admin/audit-logs', label: 'Audit Logs', icon: History }
     ];
   }
 
@@ -54,8 +53,7 @@ function getSidebarItems(role) {
       { to: '/official/manage', label: 'Manage Announcements', icon: ClipboardCheck },
       { to: '/official/reports', label: 'Citizen Reports', icon: FileText },
       { to: '/alerts', label: 'Road Alerts', icon: MapPin },
-      { to: '/official/notifications', label: 'Notifications', icon: Bell },
-      { to: '/official/settings', label: 'Settings', icon: Settings }
+      { to: '/official/notifications', label: 'Notifications', icon: Bell }
     ];
   }
 
@@ -64,8 +62,7 @@ function getSidebarItems(role) {
     { to: '/citizen/profile', label: 'My Profile', icon: User },
     { to: '/citizen/reports', label: 'My Reports', icon: FileText },
     { to: '/alerts', label: 'Road Alerts', icon: MapPin },
-    { to: '/citizen/notifications', label: 'Notifications', icon: Bell },
-    { to: '/citizen/settings', label: 'Settings', icon: Settings }
+    { to: '/citizen/notifications', label: 'Notifications', icon: Bell }
   ];
 }
 
@@ -186,14 +183,20 @@ export default function DashboardLayout() {
                 </li>
               );
             })}
-            <li>
-              <button type="button" className="nav-link" onClick={handleLogout}>
-                <LogOut size={18} aria-hidden="true" />
-                <span className="nav-link-text">Logout</span>
-              </button>
-            </li>
           </ul>
         </nav>
+
+        <div className="sidebar-footer">
+          <button
+            type="button"
+            className="nav-link sidebar-logout-btn"
+            onClick={handleLogout}
+            aria-label={collapsed ? 'Logout' : undefined}
+          >
+            <LogOut size={18} aria-hidden="true" />
+            <span className="nav-link-text">Logout</span>
+          </button>
+        </div>
       </aside>
 
       <dialog
@@ -237,13 +240,18 @@ export default function DashboardLayout() {
                     </li>
                   );
                 })}
-                <li>
-                  <button type="button" className="nav-link" onClick={handleLogout}>
-                    <LogOut size={18} aria-hidden="true" />
-                    <span>Logout</span>
-                  </button>
-                </li>
               </ul>
+            </div>
+
+            <div className="sidebar-footer">
+              <button
+                type="button"
+                className="nav-link sidebar-logout-btn"
+                onClick={handleLogout}
+              >
+                <LogOut size={18} aria-hidden="true" />
+                <span>Logout</span>
+              </button>
             </div>
           </nav>
         </div>

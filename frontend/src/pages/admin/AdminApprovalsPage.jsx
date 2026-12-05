@@ -108,16 +108,16 @@ export default function AdminApprovalsPage() {
                   <dt>Department</dt>
                   <dd>{r.department_name}</dd>
                 </div>
+                {r.official_role && (
+                  <div className="meta-row">
+                    <dt>Official Role</dt>
+                    <dd>{r.official_role}</dd>
+                  </div>
+                )}
                 <div className="meta-row">
                   <dt>Badge / Employee ID</dt>
                   <dd className="mono">{r.employee_badge_id}</dd>
                 </div>
-                {r.proof_note && (
-                  <div className="meta-row">
-                    <dt>Notes</dt>
-                    <dd>{r.proof_note}</dd>
-                  </div>
-                )}
                 <div className="meta-row">
                   <dt>Submitted</dt>
                   <dd>{formatShortDateTime(r.created_at)}</dd>

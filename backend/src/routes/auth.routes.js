@@ -115,8 +115,15 @@ router.post('/register/citizen', async (req, res, next) => {
 // Government Official Registration (Requires Admin Approval)
 router.post('/register/official', async (req, res, next) => {
   try {
-    const { email, password, full_name, phone, department_id, employee_badge_id, proof_note } =
-      req.body;
+    const {
+      email,
+      password,
+      full_name,
+      phone,
+      department_id,
+      employee_badge_id,
+      official_role
+    } = req.body;
 
     if (
       !email?.trim() ||
@@ -124,11 +131,12 @@ router.post('/register/official', async (req, res, next) => {
       password.length < 8 ||
       !full_name?.trim() ||
       !department_id ||
-      !employee_badge_id?.trim()
+      !employee_badge_id?.trim() ||
+      !official_role?.trim()
     ) {
       return res.status(400).json({
         error:
-          'Full name, email, password (8+ chars), department, and employee/badge ID are required.'
+          'Full name, email, password (8+ chars), department, official role, and employee/badge ID are required.'
       });
     }
 
@@ -162,9 +170,9 @@ router.post('/register/official', async (req, res, next) => {
       await client.query(`INSERT INTO user_settings (user_id) VALUES ($1)`, [created.id]);
 
       await client.query(
-        `INSERT INTO official_registration_requests (user_id, department_id, employee_badge_id, proof_note)
+        `INSERT INTO official_registration_requests (user_id, department_id, employee_badge_id, official_role)
          VALUES ($1, $2, $3, $4)`,
-        [created.id, department_id, employee_badge_id.trim(), proof_note?.trim() || null]
+        [created.id, department_id, employee_badge_id.trim(), official_role.trim()]
       );
 
       await notifyRole(

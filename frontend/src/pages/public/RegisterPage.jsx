@@ -16,8 +16,8 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
     email: '',
     phone: '',
     department_id: '',
+    official_role: '',
     employee_badge_id: '',
-    proof_note: '',
     password: '',
     confirm_password: '',
     acceptTerms: false
@@ -69,8 +69,8 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
           email: form.email,
           phone: form.phone,
           department_id: form.department_id,
+          official_role: form.official_role,
           employee_badge_id: form.employee_badge_id,
-          proof_note: form.proof_note,
           password: form.password
         });
         setSuccessMsg(
@@ -215,6 +215,21 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
                 </div>
 
                 <div className="field">
+                  <label htmlFor="off-role">Official Role / Designation</label>
+                  <input
+                    id="off-role"
+                    className="input"
+                    type="text"
+                    placeholder="e.g., Traffic Inspector, Assistant Engineer"
+                    value={form.official_role}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, official_role: e.target.value }))
+                    }
+                    required
+                  />
+                </div>
+
+                <div className="field">
                   <label htmlFor="off-badge">Employee / Badge ID</label>
                   <input
                     id="off-badge"
@@ -225,17 +240,6 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
                       setForm((f) => ({ ...f, employee_badge_id: e.target.value }))
                     }
                     required
-                  />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="off-note">Designation / Office Details (Optional)</label>
-                  <textarea
-                    id="off-note"
-                    className="textarea"
-                    style={{ minBlockSize: '72px' }}
-                    value={form.proof_note}
-                    onChange={(e) => setForm((f) => ({ ...f, proof_note: e.target.value }))}
                   />
                 </div>
               </>

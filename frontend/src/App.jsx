@@ -70,11 +70,10 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={['citizen']} />}>
             <Route path="/citizen" element={<DashboardLayout />}>
               <Route index element={<CitizenDashboardPage />} />
-              <Route path="profile" element={<ProfileSettingsPage mode="profile" />} />
+              <Route path="profile" element={<ProfileSettingsPage />} />
               <Route path="reports" element={<MyReportsPage />} />
               <Route path="report/new" element={<CreateReportPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
-              <Route path="settings" element={<ProfileSettingsPage mode="settings" />} />
             </Route>
           </Route>
 
@@ -82,7 +81,7 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={['official']} />}>
             <Route path="/official" element={<DashboardLayout />}>
               <Route index element={<OfficialDashboardPage />} />
-              <Route path="profile" element={<ProfileSettingsPage mode="profile" />} />
+              <Route path="profile" element={<ProfileSettingsPage />} />
               <Route path="announcements/new" element={<CreateAnnouncementPage />} />
               <Route
                 path="announcements"
@@ -99,7 +98,6 @@ export default function App() {
               />
               <Route path="reports" element={<CitizenReportsQueuePage />} />
               <Route path="notifications" element={<NotificationsPage />} />
-              <Route path="settings" element={<ProfileSettingsPage mode="settings" />} />
             </Route>
           </Route>
 
@@ -107,6 +105,7 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
             <Route path="/admin" element={<DashboardLayout />}>
               <Route index element={<AdminDashboardPage />} />
+              <Route path="profile" element={<ProfileSettingsPage />} />
               <Route
                 path="citizens"
                 element={<AdminUsersPage roleFilter="citizen" title="Citizen Management" />}
@@ -135,7 +134,6 @@ export default function App() {
               <Route path="iot" element={<AdminIotDevicesPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="audit-logs" element={<AdminAuditLogsPage />} />
-              <Route path="settings" element={<ProfileSettingsPage mode="settings" />} />
             </Route>
           </Route>
 

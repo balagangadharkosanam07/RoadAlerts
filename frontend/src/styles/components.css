@@ -466,6 +466,21 @@
   padding-inline: 0.5rem;
 }
 
+.sidebar-footer {
+  margin-block-start: auto;
+  padding: 0.75rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-logout-btn {
+  color: #fecaca;
+}
+
+.sidebar-logout-btn:hover {
+  background: rgba(185, 28, 28, 0.25);
+  color: #ffffff;
+}
+
 /* Floating Citizen "+" Action Button */
 .fab-create {
   position: fixed;
