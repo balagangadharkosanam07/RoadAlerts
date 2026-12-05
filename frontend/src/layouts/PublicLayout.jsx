@@ -116,16 +116,48 @@ export default function PublicLayout() {
 
       <footer className="app-footer">
         <div className="footer-inner">
-          <div>
-            <strong>Road Alerts</strong> — Smart Road Monitoring and Alert System
-            <div className="muted">
-              Service Area: Vijayawada &amp; VVIT University, Nambur, Guntur District, AP
+          <div className="site-footer-grid">
+            <div className="site-footer-brand">
+              <strong style={{ color: 'var(--color-text)', fontSize: '0.98rem' }}>
+                Road Alerts
+              </strong>
+              <p style={{ margin: 0, maxInlineSize: '34ch', lineHeight: 1.55 }}>
+                Smart Road Monitoring and Alert System unifying sensor telemetry, municipal advisories,
+                and community reports behind authenticated role dashboards.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="site-footer-title">Monitoring Pillars</h2>
+              <ul className="site-footer-list">
+                <li>Automated IoT Sensor Telemetry</li>
+                <li>Official Government Announcements</li>
+                <li>Verified Citizen Road Reports</li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="site-footer-title">Portal Access</h2>
+              <ul className="site-footer-list">
+                <li><Link to="/login">Citizen &amp; Official Login</Link></li>
+                <li><Link to="/register">Create Account</Link></li>
+                <li><Link to="/admin/login">Administrator Login</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="site-footer-title">Deployment Region</h2>
+              <ul className="site-footer-list">
+                <li>Vijayawada Urban Corridor</li>
+                <li>VVIT University, Nambur</li>
+                <li>Guntur District, Andhra Pradesh</li>
+              </ul>
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
-            <Link to="/admin/login">Admin Login</Link>
+
+          <div className="site-footer-bottom">
+            <span>&copy; {new Date().getFullYear()} Road Alerts — Smart Road Monitoring System</span>
+            <span>Alerts, live telemetry &amp; reporting require an authenticated account.</span>
           </div>
         </div>
       </footer>

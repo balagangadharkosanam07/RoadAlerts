@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Building2, Check, User } from 'lucide-react';
+import { Building2, User } from 'lucide-react';
 import PasswordInput from '../../components/common/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../services/api';
@@ -9,7 +9,6 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
   const { registerCitizen, registerOfficial } = useAuth();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState(1);
   const [accountType, setAccountType] = useState(defaultType);
   const [departments, setDepartments] = useState([]);
   const [form, setForm] = useState({
@@ -40,16 +39,6 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
       .then((res) => setDepartments(res.data.departments || []))
       .catch(() => {});
   }, []);
-
-  const handleNextStep = (e) => {
-    e.preventDefault();
-    setError('');
-    if (!form.full_name.trim() || !form.email.trim() || !form.area.trim() || !form.city.trim()) {
-      setError('Please fill in your full name, email, city, and area/locality.');
-      return;
-    }
-    setStep(2);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -104,19 +93,18 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
 
   return (
     <div className="auth-shell">
-      <section className="card auth-card" style={{ maxInlineSize: '600px' }}>
+      <section className="card auth-card auth-card--wide">
         <h1 className="page-title">Create Your Account</h1>
         <p className="page-description" style={{ marginBlockEnd: '1rem' }}>
-          Choose your account type and complete two quick steps.
+          Select your role and complete the registration details below.
         </p>
 
-        {!successMsg && (
-          <>
+        {!successMsg ? (
+          <form onSubmit={handleSubmit} className="stack">
             <div className="role-selector" role="group" aria-label="Select registration account type">
               <button
                 type="button"
                 className={`role-selector-btn ${accountType === 'citizen' ? 'is-selected' : ''}`}
-                aria-pressed={accountType === 'citizen'}
                 onClick={() => {
                   setAccountType('citizen');
                   setError('');
@@ -128,7 +116,6 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
               <button
                 type="button"
                 className={`role-selector-btn ${accountType === 'official' ? 'is-selected' : ''}`}
-                aria-pressed={accountType === 'official'}
                 onClick={() => {
                   setAccountType('official');
                   setError('');
@@ -139,248 +126,201 @@ export default function RegisterPage({ defaultType = 'citizen' }) {
               </button>
             </div>
 
-            <div className="register-steps" aria-label="Registration progress">
-              <div className={`register-step-pill ${step === 1 ? 'is-active' : 'is-done'}`}>
-                <span>{step > 1 ? <Check size={14} aria-hidden="true" /> : '1.'}</span>
-                <span>Personal &amp; Location</span>
-              </div>
-              <div className={`register-step-pill ${step === 2 ? 'is-active' : ''}`}>
-                <span>2.</span>
-                <span>
-                  {accountType === 'official' ? 'Department & Password' : 'Password & Confirm'}
-                </span>
-              </div>
-            </div>
-          </>
-        )}
+            {error && <div className="banner banner-error">{error}</div>}
 
-        {error && (
-          <div className="banner banner--danger" role="alert">
-            <div className="banner-body">
-              <p className="banner-text">{error}</p>
-            </div>
-          </div>
-        )}
+            <div className="form-section-label">Personal &amp; Location Details</div>
 
-        {successMsg ? (
-          <div className="banner banner--success" role="status">
-            <div className="banner-body">
-              <div>
-                <p className="banner-title">Application Submitted</p>
-                <p className="banner-text">{successMsg}</p>
-              </div>
-            </div>
-            <Link to="/login" className="btn btn--sm">
-              Go to Login
-            </Link>
-          </div>
-        ) : step === 1 ? (
-          <form onSubmit={handleNextStep} style={{ display: 'grid', gap: '0.9rem' }}>
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="reg-name">Full Name</label>
+                <label className="field-label" htmlFor="reg-name">Full Name *</label>
                 <input
                   id="reg-name"
                   className="input"
-                  type="text"
-                  autoComplete="name"
                   value={form.full_name}
-                  onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                   required
+                  placeholder={accountType === 'citizen' ? 'e.g., Priya Sharma' : 'e.g., Ramesh Kumar'}
                 />
               </div>
 
               <div className="field">
-                <label htmlFor="reg-phone">Phone Number</label>
+                <label className="field-label" htmlFor="reg-phone">Phone Number *</label>
                 <input
                   id="reg-phone"
                   className="input"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="e.g., 9876543210"
                   value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  required
+                  placeholder="10-digit mobile number"
                 />
               </div>
             </div>
 
             <div className="field">
-              <label htmlFor="reg-email">
-                {accountType === 'official' ? 'Official Email Address' : 'Email Address'}
+              <label className="field-label" htmlFor="reg-email">
+                {accountType === 'official' ? 'Official Email Address *' : 'Email Address *'}
               </label>
               <input
                 id="reg-email"
-                className="input"
                 type="email"
-                autoComplete="email"
+                className="input"
                 value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
+                placeholder={accountType === 'official' ? 'name@ap.gov.in' : 'you@example.com'}
               />
             </div>
 
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="reg-city">City</label>
+                <label className="field-label" htmlFor="reg-city">City / District *</label>
                 <input
                   id="reg-city"
                   className="input"
-                  type="text"
                   value={form.city}
-                  onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
                   required
+                  placeholder="e.g., Vijayawada or Guntur"
                 />
               </div>
 
               <div className="field">
-                <label htmlFor="reg-area">Area / Locality</label>
+                <label className="field-label" htmlFor="reg-area">Area / Locality *</label>
                 <input
                   id="reg-area"
                   className="input"
-                  type="text"
-                  placeholder="e.g., Benz Circle, Nambur"
                   value={form.area}
-                  onChange={(e) => setForm((f) => ({ ...f, area: e.target.value }))}
+                  onChange={(e) => setForm({ ...form, area: e.target.value })}
                   required
+                  placeholder="e.g., Benz Circle, Nambur, Patamata"
                 />
               </div>
             </div>
 
-            <button type="submit" className="btn btn--primary">
-              Continue
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.9rem' }}>
             {accountType === 'official' && (
               <>
-                <div className="banner banner--info" role="note" style={{ marginBlockEnd: 0 }}>
-                  <div className="banner-body">
-                    <p className="banner-text" style={{ margin: 0 }}>
-                      Official accounts require Administrator approval before signing in.
-                    </p>
-                  </div>
+                <div className="form-section-label">Official Department Details</div>
+
+                <div className="field">
+                  <label className="field-label" htmlFor="reg-dept">Government Department *</label>
+                  <select
+                    id="reg-dept"
+                    className="select"
+                    value={form.department_id}
+                    onChange={(e) => setForm({ ...form, department_id: e.target.value })}
+                    required
+                  >
+                    <option value="">Select department...</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} ({d.code})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="form-grid">
                   <div className="field">
-                    <label htmlFor="off-dept">Department</label>
-                    <select
-                      id="off-dept"
-                      className="select"
-                      value={form.department_id}
-                      onChange={(e) => setForm((f) => ({ ...f, department_id: e.target.value }))}
+                    <label className="field-label" htmlFor="reg-role">Official Role / Designation *</label>
+                    <input
+                      id="reg-role"
+                      className="input"
+                      value={form.official_role}
+                      onChange={(e) => setForm({ ...form, official_role: e.target.value })}
                       required
-                    >
-                      <option value="">Select Department…</option>
-                      {departments.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="e.g., Assistant Executive Engineer"
+                    />
                   </div>
 
                   <div className="field">
-                    <label htmlFor="off-role">Official Role / Designation</label>
+                    <label className="field-label" htmlFor="reg-badge">Employee / Badge ID</label>
                     <input
-                      id="off-role"
+                      id="reg-badge"
                       className="input"
-                      type="text"
-                      placeholder="e.g., Traffic Inspector"
-                      value={form.official_role}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, official_role: e.target.value }))
-                      }
-                      required
+                      value={form.employee_badge_id}
+                      onChange={(e) => setForm({ ...form, employee_badge_id: e.target.value })}
+                      placeholder="Optional official ID"
                     />
                   </div>
-                </div>
-
-                <div className="field">
-                  <label htmlFor="off-badge">Employee / Badge ID</label>
-                  <input
-                    id="off-badge"
-                    className="input"
-                    type="text"
-                    value={form.employee_badge_id}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, employee_badge_id: e.target.value }))
-                    }
-                    required
-                  />
                 </div>
               </>
             )}
 
+            <div className="form-section-label">Account Security</div>
+
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="reg-pass">Password (8+ characters)</label>
+                <label className="field-label" htmlFor="reg-pass">Password *</label>
                 <PasswordInput
                   id="reg-pass"
                   value={form.password}
-                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                  autoComplete="new-password"
-                  minLength={8}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  required
+                  minLength={6}
+                  placeholder="Minimum 6 characters"
                 />
               </div>
 
               <div className="field">
-                <label htmlFor="reg-confirm-pass">Confirm Password</label>
+                <label className="field-label" htmlFor="reg-confirm-pass">Confirm Password *</label>
                 <PasswordInput
                   id="reg-confirm-pass"
                   value={form.confirm_password}
-                  onChange={(e) => setForm((f) => ({ ...f, confirm_password: e.target.value }))}
-                  autoComplete="new-password"
-                  minLength={8}
+                  onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
+                  required
+                  minLength={6}
+                  placeholder="Re-enter password"
                 />
               </div>
             </div>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.5rem',
+                fontSize: '0.85rem',
+                color: 'var(--color-text-muted)',
+                cursor: 'pointer'
+              }}
+            >
               <input
                 type="checkbox"
                 checked={form.acceptTerms}
-                onChange={(e) => setForm((f) => ({ ...f, acceptTerms: e.target.checked }))}
-                required
+                onChange={(e) => setForm({ ...form, acceptTerms: e.target.checked })}
+                style={{ marginTop: '0.2rem' }}
               />
-              I agree to the Road Alerts terms of responsible reporting and usage.
+              <span>
+                I confirm my registration details are accurate and agree to follow civic road
+                reporting guidelines.
+              </span>
             </label>
 
-            <div className="form-actions" style={{ justifyContent: 'space-between', marginBlockStart: 0 }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setStep(1);
-                  setError('');
-                }}
-                disabled={busy}
-              >
-                <ArrowLeft size={15} aria-hidden="true" />
-                Back
-              </button>
-              <button
-                type="submit"
-                className={`btn ${accountType === 'official' ? 'btn--green' : 'btn--primary'}`}
-                disabled={busy}
-              >
-                {busy
-                  ? 'Submitting…'
-                  : accountType === 'official'
-                    ? 'Submit Application'
-                    : 'Create Account'}
-              </button>
-            </div>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
+              {busy
+                ? 'Creating Account...'
+                : accountType === 'citizen'
+                  ? 'Create Citizen Account'
+                  : 'Submit Official Registration'}
+            </button>
           </form>
+        ) : (
+          <div className="banner banner-success stack">
+            <div>
+              <strong>Official Registration Received!</strong>
+            </div>
+            <p style={{ margin: 0 }}>{successMsg}</p>
+            <div>
+              <Link to="/login" className="btn btn-primary btn-sm">
+                Proceed to Login
+              </Link>
+            </div>
+          </div>
         )}
 
-        <p
-          className="muted"
-          style={{ marginBlockStart: '1rem', marginBlockEnd: 0, fontSize: '0.86rem', textAlign: 'center' }}
-        >
-          Already have an account? <Link to="/login">Login</Link>
+        <hr className="divider" />
+        <p className="muted" style={{ margin: 0, fontSize: '0.86rem', textAlign: 'center' }}>
+          Already have an account? <Link to="/login">Login here</Link>
         </p>
       </section>
     </div>

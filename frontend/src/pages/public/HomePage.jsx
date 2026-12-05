@@ -2,37 +2,35 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  BellRing,
   Building2,
   Camera,
-  CheckCircle2,
+  Lock,
   MapPin,
   Radio,
-  ShieldCheck,
-  Users
+  ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const HOW_IT_WORKS_STEPS = [
   {
-    step: '1',
-    title: 'Detect or Report a Road Issue',
-    desc: 'ESP32 water-level sensors detect road waterlogging automatically, or registered citizens submit photo-backed hazard reports.'
+    step: '01',
+    title: 'Detect or Report Hazards',
+    desc: 'ESP32 road sensors measure waterlogging automatically, while registered citizens submit geo-tagged road incident reports.'
   },
   {
-    step: '2',
+    step: '02',
     title: 'Publish & Categorize Alerts',
-    desc: 'Citizen reports, Government advisories, and IoT alerts publish directly into the Road Alerts feed with clear category badges.'
+    desc: 'Every alert enters the unified feed tagged clearly as an IoT Sensor Alert, Government Announcement, or Citizen Report.'
   },
   {
-    step: '3',
-    title: 'Notify Commuters',
-    desc: 'Registered users receive role-targeted notifications and can inspect exact road locations and severity levels.'
+    step: '03',
+    title: 'Verify & Coordinate',
+    desc: 'Commuters confirm active hazards via community voting while officials review linked reports and post scheduled diversions.'
   },
   {
-    step: '4',
-    title: 'Moderate & Resolve',
-    desc: 'Authorized officials manage ongoing advisories, mark cleared roads as resolved, and link duplicate reports.'
+    step: '04',
+    title: 'Resolve & Audit',
+    desc: 'Authorized officials resolve cleared incidents with full administrative audit trails across departments.'
   }
 ];
 
@@ -45,217 +43,172 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero */}
+      {/* Hero Banner */}
       <section className="hero">
-        <div className="hero-inner">
+        <div className="hero-inner hero-inner--single">
           <div>
-            <span className="badge badge--blue">
-              Andhra Pradesh · Smart Road Safety Platform
+            <span className="pill" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.22)' }}>
+              <ShieldCheck size={14} aria-hidden="true" />
+              Civic Road Safety &amp; Monitoring Platform
             </span>
-            <h1 className="hero-title">Smarter Roads. Safer Communities.</h1>
+            <h1 className="hero-title">
+              Smart Road Monitoring for Safer, Smarter Commutes
+            </h1>
             <p className="hero-text">
-              Monitor road conditions, receive real-time alerts, and report road hazards
-              through a centralized road safety platform built for commuters, government
-              departments, and automated IoT monitoring.
+              Road Alerts connects automated roadside IoT waterlogging sensors, official government
+              advisories, and citizen hazard reports into one authenticated civic operations portal.
             </p>
+
             <div className="hero-cta-row">
-              <Link
-                to={isAuthenticated ? '/alerts' : '/login'}
-                className="btn btn--primary"
-              >
-                Explore Road Alerts
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                to={isAuthenticated ? '/citizen/report/new' : '/register'}
-                className="btn btn--orange"
-              >
-                Report a Road Issue
-              </Link>
+              {isAuthenticated ? (
+                <Link to="/citizen" className="btn btn-primary btn-lg">
+                  Open Dashboard <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              ) : (
+                <>
+                  <Link to="/register" className="btn btn-primary btn-lg">
+                    Create Account <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="btn btn-lg"
+                    style={{
+                      background: 'rgba(255,255,255,0.12)',
+                      color: '#fff',
+                      borderColor: 'rgba(255,255,255,0.28)'
+                    }}
+                  >
+                    Sign In to Portal
+                  </Link>
+                </>
+              )}
             </div>
-          </div>
 
-          <div className="hero-card">
-            <h2 className="panel-title" style={{ color: '#fff', marginBlockEnd: '0.65rem' }}>
-              Sign In to Access Live Road Alerts
-            </h2>
-            <p style={{ margin: '0 0 1rem', fontSize: '0.92rem', color: '#dbeafe', lineHeight: 1.55 }}>
-              Alert feeds, incident details, interactive road maps, and community reporting are
-              available to registered users to protect data integrity and coordinate verified
-              responses.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-              <Link to="/login" className="btn btn--primary">
-                Login
-              </Link>
-              <Link to="/register" className="btn">
-                Register
-              </Link>
+            <div className="hero-metrics" aria-label="Platform overview highlights">
+              <div className="hero-metric">
+                <strong>3 Integrated Sources</strong>
+                <span>IoT telemetry, civic authorities, and citizen reports</span>
+              </div>
+              <div className="hero-metric">
+                <strong>Role-Based Portals</strong>
+                <span>Dedicated workflows for Citizens, Officials, and Admins</span>
+              </div>
+              <div className="hero-metric">
+                <strong>Protected Alert Feed</strong>
+                <span>Sign in required before viewing live alerts or map coordinates</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="container" aria-labelledby="about-heading">
-        <div className="card" style={{ display: 'grid', gap: '0.75rem' }}>
-          <h2 id="about-heading" className="page-title">
-            About Road Alerts
-          </h2>
-          <p className="page-description" style={{ marginTop: 0, maxInlineSize: '78ch' }}>
-            <strong>Road Alerts – Smart Road Monitoring and Alert System</strong> is a
-            centralized civic road-safety platform that brings together automated IoT
-            waterlogging detection, verified citizen hazard reporting, and official
-            government road announcements in one unified dashboard.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', fontSize: '0.9rem' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-              <CheckCircle2 size={16} color="var(--color-green-700)" aria-hidden="true" />
-              Verified Civic Accountability
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-              <CheckCircle2 size={16} color="var(--color-green-700)" aria-hidden="true" />
-              Role-Based Citizen, Official &amp; Admin Portals
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-              <CheckCircle2 size={16} color="var(--color-green-700)" aria-hidden="true" />
-              Image-Verified Incident Reporting
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Three Alert Categories */}
-      <section id="alert-categories" className="container" aria-labelledby="categories-heading">
-        <div className="page-header">
-          <div>
-            <h2 id="categories-heading" className="page-title">
-              Alert Categories
-            </h2>
-            <p className="page-description">
-              Road Alerts organizes road intelligence into three clearly distinguishable
-              categories so users always know the origin and verification level of every alert.
+      {/* Monitoring Pillars (No cards — clean typographic columns with accent rules) */}
+      <section className="landing-band landing-band--surface" aria-labelledby="pillars-heading">
+        <div className="landing-container">
+          <div className="landing-section-head">
+            <span className="landing-eyebrow">Unified Alert Architecture</span>
+            <h2 id="pillars-heading">Three Monitoring Sources, One Clear Feed</h2>
+            <p>
+              Every road condition published on the platform is separated by origin and authority so
+              commuters and engineers can assess urgency at a glance.
             </p>
           </div>
-        </div>
 
-        <div className="card-grid">
-          <article className="card status-card status-card--blue">
-            <div className="status-card-header">
-              <span className="badge badge--blue">Primary Alerts</span>
-              <Radio size={20} color="var(--color-blue-600)" aria-hidden="true" />
-            </div>
-            <h3 className="panel-title">IoT Alerts</h3>
-            <ul style={{ margin: '0.25rem 0 0', paddingInlineStart: '1.15rem', fontSize: '0.88rem', color: 'var(--color-text-muted)', display: 'grid', gap: '0.3rem' }}>
-              <li>Automatic road-condition monitoring</li>
-              <li>Water-level monitoring via ultrasonic &amp; water sensors</li>
-              <li>Sensor-generated waterlogging warnings</li>
-            </ul>
-          </article>
+          <div className="pillar-grid">
+            <article className="pillar-item pillar-item--iot">
+              <span className="badge badge-iot">
+                <Radio size={12} aria-hidden="true" /> IoT Sensor Alert
+              </span>
+              <h3>Automated Roadside Telemetry</h3>
+              <p>
+                Real-time waterlogging depth readings streamed from field ESP32 hardware trigger
+                automated caution and severe danger alerts when road thresholds are exceeded.
+              </p>
+            </article>
 
-          <article className="card status-card status-card--green">
-            <div className="status-card-header">
-              <span className="badge badge--green">Secondary Alerts</span>
-              <Building2 size={20} color="var(--color-green-700)" aria-hidden="true" />
-            </div>
-            <h3 className="panel-title">Government Alerts</h3>
-            <ul style={{ margin: '0.25rem 0 0', paddingInlineStart: '1.15rem', fontSize: '0.88rem', color: 'var(--color-text-muted)', display: 'grid', gap: '0.3rem' }}>
-              <li>Official road announcements</li>
-              <li>Traffic diversions and public event advisories</li>
-              <li>Road closures and maintenance notices</li>
-            </ul>
-          </article>
+            <article className="pillar-item pillar-item--gov">
+              <span className="badge badge-gov">
+                <Building2 size={12} aria-hidden="true" /> Government Announcement
+              </span>
+              <h3>Official Department Advisories</h3>
+              <p>
+                Verified municipal, police, and highway engineers publish planned maintenance,
+                utility excavations, bridge closures, and traffic diversion routes.
+              </p>
+            </article>
 
-          <article className="card status-card status-card--orange">
-            <div className="status-card-header">
-              <span className="badge badge--orange">Public Alerts</span>
-              <Users size={20} color="var(--color-orange-600)" aria-hidden="true" />
-            </div>
-            <h3 className="panel-title">Citizen Reports</h3>
-            <ul style={{ margin: '0.25rem 0 0', paddingInlineStart: '1.15rem', fontSize: '0.88rem', color: 'var(--color-text-muted)', display: 'grid', gap: '0.3rem' }}>
-              <li>Community-submitted road issues</li>
-              <li>Mandatory image-based evidence</li>
-              <li>Location-based hazard reporting</li>
-            </ul>
-          </article>
+            <article className="pillar-item pillar-item--citizen">
+              <span className="badge badge-citizen">
+                <Camera size={12} aria-hidden="true" /> Citizen Report
+              </span>
+              <h3>Community Hazard Reporting</h3>
+              <p>
+                Registered commuters log potholes, fallen trees, broken signals, and local water
+                accumulation pinned directly to exact map coordinates.
+              </p>
+            </article>
+          </div>
         </div>
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="container" aria-labelledby="how-heading">
-        <div className="page-header">
-          <div>
-            <h2 id="how-heading" className="page-title">
-              How It Works
-            </h2>
-            <p className="page-description">
-              A structured five-step workflow from hazard detection to verified resolution.
+      <section className="landing-band" aria-labelledby="workflow-heading">
+        <div className="landing-container">
+          <div className="landing-section-head">
+            <span className="landing-eyebrow">Operational Flow</span>
+            <h2 id="workflow-heading">From Detection to Verified Resolution</h2>
+            <p>
+              A streamlined civic lifecycle ensures road incidents reach commuters fast while keeping
+              official action accountable.
             </p>
           </div>
-        </div>
 
-        <div className="card-grid">
-          {HOW_IT_WORKS_STEPS.map((item) => (
-            <article key={item.step} className="card">
-              <span className="badge badge--blue" style={{ marginBlockEnd: '0.5rem' }}>
-                Step {item.step}
-              </span>
-              <h3 className="panel-title">{item.title}</h3>
-              <p className="panel-subtitle" style={{ marginTop: '0.35rem', lineHeight: 1.55 }}>
-                {item.desc}
-              </p>
-            </article>
-          ))}
+          <ol className="process-list">
+            {HOW_IT_WORKS_STEPS.map((item) => (
+              <li key={item.step} className="process-step">
+                <span className="process-step-num">STEP {item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Key Capabilities & Project Location */}
-      <section className="container" aria-labelledby="location-heading">
-        <div className="dashboard-split">
-          <div className="card">
-            <h2 id="location-heading" className="panel-title">
-              Project Coverage &amp; Prototype Location
-            </h2>
-            <p className="panel-subtitle" style={{ marginTop: '0.4rem', fontSize: '0.9rem', lineHeight: 1.6 }}>
-              The initial deployment scope covers <strong>Vijayawada and surrounding areas</strong>{' '}
-              in Andhra Pradesh, India. The physical ESP32 IoT water-level monitoring prototype is
-              installed at <strong>VVIT University, Nambur, Guntur District, Andhra Pradesh, India</strong>.
-            </p>
-            <div style={{ marginBlockStart: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <span className="badge badge--blue">
-                <MapPin size={13} aria-hidden="true" />
-                Vijayawada Service Area
-              </span>
-              <span className="badge badge--green">
-                <Radio size={13} aria-hidden="true" />
-                VVIT University, Nambur Prototype
-              </span>
+      {/* Coverage & Access */}
+      <section className="landing-band landing-band--surface landing-band--last" aria-labelledby="coverage-heading">
+        <div className="landing-container">
+          <div className="coverage-split">
+            <div>
+              <span className="landing-eyebrow">Regional Coverage &amp; Security</span>
+              <h2 id="coverage-heading" style={{ margin: '0.45rem 0 0.75rem', fontSize: 'clamp(1.3rem, 2.4vw, 1.75rem)' }}>
+                Built for Vijayawada &amp; VVIT University Corridor
+              </h2>
+              <p className="muted" style={{ margin: 0, maxInlineSize: '58ch', lineHeight: 1.65 }}>
+                Active monitoring spans major municipal junctions in Vijayawada and the VVIT
+                University campus approach in Nambur, Guntur District. To prevent misuse and protect
+                operational data, live road alerts, interactive maps, and reporting tools are
+                exclusively accessible after signing in.
+              </p>
             </div>
-          </div>
 
-          <div className="card" style={{ display: 'grid', gap: '0.75rem' }}>
-            <h2 className="panel-title">Get Started</h2>
-            <div style={{ display: 'grid', gap: '0.5rem', fontSize: '0.88rem', color: 'var(--color-text-muted)' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Camera size={16} color="var(--color-orange-600)" aria-hidden="true" />
-                Citizens: Register to report hazards and view verified city alerts
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                <ShieldCheck size={16} color="var(--color-green-700)" aria-hidden="true" />
-                Officials: Apply with department credentials for advisory access
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                <BellRing size={16} color="var(--color-blue-600)" aria-hidden="true" />
-                Real-Time Updates: Notifications for alerts, verifications, and resolutions
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <Link to="/register" className="btn btn--primary btn--sm">
-                Register
-              </Link>
-              <Link to="/login" className="btn btn--sm">
-                Login
-              </Link>
+            <div className="coverage-facts">
+              <div className="coverage-fact">
+                <strong><MapPin size={15} style={{ verticalAlign: 'text-bottom', marginInlineEnd: '0.35rem' }} aria-hidden="true" />Primary Zone</strong>
+                <span>Vijayawada &amp; Nambur Corridor</span>
+              </div>
+              <div className="coverage-fact">
+                <strong><Lock size={15} style={{ verticalAlign: 'text-bottom', marginInlineEnd: '0.35rem' }} aria-hidden="true" />Access Policy</strong>
+                <span>Authenticated accounts only</span>
+              </div>
+              <div className="coverage-fact">
+                <strong>Citizen Onboarding</strong>
+                <span>Instant activation on signup</span>
+              </div>
+              <div className="coverage-fact">
+                <strong>Official Verification</strong>
+                <span>Admin-approved department access</span>
+              </div>
             </div>
           </div>
         </div>
