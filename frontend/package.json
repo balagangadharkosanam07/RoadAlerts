@@ -1,5 +1,5 @@
 {
-  "name": "road-alerts-client",
+  "name": "road-alerts-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",

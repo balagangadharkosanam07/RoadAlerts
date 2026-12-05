@@ -1,5 +1,5 @@
 {
-  "name": "road-alerts-server",
+  "name": "road-alerts-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",

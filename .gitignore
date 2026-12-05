@@ -1,22 +1,24 @@
 # Dependencies
 node_modules/
-client/node_modules/
-server/node_modules/
+frontend/node_modules/
+backend/node_modules/
 
-# Build outputs
-client/dist/
+# Build & Vite cache outputs
+frontend/dist/
+frontend/.vite/
 dist/
+.vite/
 
 # Environment secrets (never commit .env files)
 .env
 .env.*
 !.env.example
-client/.env
-client/.env.*
-!client/.env.example
-server/.env
-server/.env.*
-!server/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
 
 # Logs & OS files
 *.log

@@ -85,7 +85,7 @@ export function createMqttSubscriber({
   if (!username || !password) {
     onStatusChange?.(
       MQTT_STATUS.CONFIG_REQUIRED,
-      'EMQX read-only subscriber credentials are not set in client/.env (VITE_MQTT_USERNAME / VITE_MQTT_PASSWORD).'
+      'EMQX read-only subscriber credentials are not set in frontend/.env (VITE_MQTT_USERNAME / VITE_MQTT_PASSWORD).'
     );
     return { disconnect: () => {} };
   }

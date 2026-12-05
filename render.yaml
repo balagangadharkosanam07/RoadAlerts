@@ -2,7 +2,7 @@ services:
   - type: web
     name: road-alerts-api
     runtime: node
-    rootDir: server
+    rootDir: backend
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/v1/health
