@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { getEmqxBridgeStatus } from './services/iotProcessor.js';
 import adminRoutes from './routes/admin.routes.js';
 import alertsRoutes from './routes/alerts.routes.js';
 import announcementsRoutes from './routes/announcements.routes.js';
@@ -49,6 +50,7 @@ app.get('/api/v1/health', (_req, res) => {
     service: 'road-alerts-api',
     dbConfigured: Boolean(env.databaseUrl),
     storageConfigured: Boolean(env.supabaseUrl && env.supabaseServiceRoleKey),
+    emqx: getEmqxBridgeStatus(),
     timestamp: new Date().toISOString()
   });
 });

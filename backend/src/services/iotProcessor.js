@@ -8,6 +8,32 @@ import { broadcastAlertEvent } from './wsHub.js';
 // In-memory debounce/snapshot state per device_code to prevent 2s DB bloat & alert spam
 const deviceRuntimeState = new Map();
 
+const emqxStatus = {
+  enabled: env.emqxEnabled,
+  configured: Boolean(env.emqxEnabled && env.emqxUsername && env.emqxPassword),
+  connected: false,
+  brokerUrl: env.emqxBrokerUrl,
+  topic: env.emqxTopic,
+  lastConnectAt: null,
+  lastMessageAt: null,
+  lastError: null
+};
+
+export function getEmqxBridgeStatus() {
+  return { ...emqxStatus };
+}
+
+function parseBooleanFlag(value) {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['true', '1', 'yes', 'on'].includes(normalized)) return true;
+    if (['false', '0', 'no', 'off'].includes(normalized)) return false;
+  }
+  return null;
+}
+
 function getRuntime(deviceCode) {
   if (!deviceRuntimeState.has(deviceCode)) {
     deviceRuntimeState.set(deviceCode, {
@@ -284,6 +310,9 @@ export async function processDeviceTelemetry(deviceCode, payload) {
  */
 export function startEmqxBridge() {
   if (!env.emqxEnabled || !env.emqxUsername || !env.emqxPassword) {
+    console.warn(
+      `[EMQX Bridge] Disabled or missing credentials (enabled=${env.emqxEnabled}, userSet=${Boolean(env.emqxUsername)}, passSet=${Boolean(env.emqxPassword)})`
+    );
     return null;
   }
 
@@ -296,21 +325,53 @@ export function startEmqxBridge() {
   });
 
   client.on('connect', () => {
+    emqxStatus.connected = true;
+    emqxStatus.lastConnectAt = new Date().toISOString();
+    emqxStatus.lastError = null;
     console.log(`[EMQX Bridge] Connected; subscribing to ${env.emqxTopic}`);
     client.subscribe(env.emqxTopic, { qos: 0 });
   });
 
-  client.on('message', async (_topic, buf) => {
+  client.on('close', () => {
+    emqxStatus.connected = false;
+  });
+
+  client.on('offline', () => {
+    emqxStatus.connected = false;
+  });
+
+  client.on('message', async (topic, buf) => {
     try {
       const payload = JSON.parse(buf.toString('utf8'));
-      if (!payload?.device_id || typeof payload.water_detected !== 'boolean') return;
-      await processDeviceTelemetry(payload.device_id, payload);
+      const rawDetected =
+        payload?.water_detected !== undefined ? payload.water_detected : payload?.water_present;
+      const waterDetected = parseBooleanFlag(rawDetected);
+      const topicDevice = String(topic || '').split('/')[1];
+      const deviceCode = String(
+        payload?.device_id || payload?.device_code || topicDevice || ''
+      ).trim();
+
+      if (!deviceCode || waterDetected === null) return;
+
+      const rawLevel =
+        payload?.water_level_cm !== undefined ? payload.water_level_cm : payload?.water_depth_cm;
+      const waterLevelCm =
+        rawLevel !== null && rawLevel !== undefined && rawLevel !== '' ? Number(rawLevel) : null;
+
+      emqxStatus.lastMessageAt = new Date().toISOString();
+      await processDeviceTelemetry(deviceCode, {
+        water_detected: waterDetected,
+        water_level_cm: Number.isFinite(waterLevelCm) ? waterLevelCm : null
+      });
     } catch (err) {
+      emqxStatus.lastError = err.message;
       console.error('[EMQX Bridge] Telemetry handling error:', err.message);
     }
   });
 
   client.on('error', (err) => {
+    emqxStatus.connected = false;
+    emqxStatus.lastError = err.message;
     console.error('[EMQX Bridge] MQTT error:', err.message);
   });
 

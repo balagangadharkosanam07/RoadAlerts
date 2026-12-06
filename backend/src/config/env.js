@@ -21,10 +21,11 @@ export const env = {
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-unsafe',
   jwtAccessTtl: process.env.JWT_ACCESS_TTL || '15m',
   jwtRefreshTtlDays: Number(process.env.JWT_REFRESH_TTL_DAYS || 7),
-  emqxEnabled: process.env.EMQX_ENABLED === 'true',
-  emqxBrokerUrl:
-    process.env.EMQX_BROKER_URL || 'mqtts://c3b77a27.ala.asia-southeast1.emqxsl.com:8883',
-  emqxTopic: process.env.EMQX_TOPIC || 'roadalerts/device01/waterlevel',
-  emqxUsername: process.env.EMQX_USERNAME || '',
-  emqxPassword: process.env.EMQX_PASSWORD || ''
+  emqxEnabled: (process.env.EMQX_ENABLED || '').trim().toLowerCase() === 'true',
+  emqxBrokerUrl: (
+    process.env.EMQX_BROKER_URL || 'mqtts://c3b77a27.ala.asia-southeast1.emqxsl.com:8883'
+  ).trim(),
+  emqxTopic: (process.env.EMQX_TOPIC || 'roadalerts/device01/waterlevel').trim(),
+  emqxUsername: (process.env.EMQX_USERNAME || '').trim(),
+  emqxPassword: (process.env.EMQX_PASSWORD || '').trim()
 };
